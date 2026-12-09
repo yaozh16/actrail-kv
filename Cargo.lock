@@ -12,9 +12,9 @@ dependencies = [
  "actrail-kv-storage",
  "anyhow",
  "clap",
- "config-contract",
  "serde",
  "tokio",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -24,7 +24,6 @@ dependencies = [
  "actrail-kv-artifacts",
  "analysis-contract",
  "anyhow",
- "config-contract",
  "futures-util",
  "hex",
  "proptest",
@@ -35,6 +34,7 @@ dependencies = [
  "tempfile",
  "thiserror",
  "time",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -54,12 +54,12 @@ dependencies = [
  "actrail-kv-storage",
  "anyhow",
  "clap",
- "config-contract",
  "futures-util",
  "serde",
  "serde_json",
  "tempfile",
  "tokio",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -70,13 +70,13 @@ dependencies = [
  "actrail-kv-storage",
  "anyhow",
  "axum",
- "config-contract",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror",
  "time",
  "tokio",
+ "toml-config-fill",
  "tower",
 ]
 
@@ -90,9 +90,9 @@ dependencies = [
  "anyhow",
  "axum",
  "clap",
- "config-contract",
  "serde",
  "tokio",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -147,9 +147,9 @@ dependencies = [
  "actrail-kv-storage",
  "analysis-contract",
  "anyhow",
- "config-contract",
  "serde",
  "serde_json",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -194,12 +194,12 @@ dependencies = [
  "actrail-kv-settings",
  "actrail-kv-storage",
  "anyhow",
- "config-contract",
  "same-file",
  "serde",
  "serde_json",
  "tempfile",
  "tokio",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -207,11 +207,11 @@ name = "actrail-kv-settings"
 version = "0.2.2"
 dependencies = [
  "anyhow",
- "config-contract",
  "fs2",
  "same-file",
  "serde",
  "tempfile",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -219,7 +219,6 @@ name = "actrail-kv-storage"
 version = "0.2.2"
 dependencies = [
  "actrail-kv-artifacts",
- "config-contract",
  "fs2",
  "futures-util",
  "rusqlite",
@@ -231,6 +230,7 @@ dependencies = [
  "thiserror",
  "time",
  "tokio",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -238,8 +238,8 @@ name = "analysis-contract"
 version = "0.2.2"
 dependencies = [
  "anyhow",
- "config-contract",
  "serde",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -521,28 +521,6 @@ name = "colorchoice"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570"
-
-[[package]]
-name = "config-contract"
-version = "0.2.2"
-dependencies = [
- "config-contract-derive",
- "serde",
- "tempfile",
- "thiserror",
- "time",
- "toml_edit",
-]
-
-[[package]]
-name = "config-contract-derive"
-version = "0.2.2"
-dependencies = [
- "proc-macro2",
- "quote",
- "serde_derive_internals",
- "syn 3.0.4",
-]
 
 [[package]]
 name = "cpufeatures"
@@ -1070,8 +1048,8 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 name = "report-contract"
 version = "0.2.2"
 dependencies = [
- "config-contract",
  "serde",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -1272,11 +1250,11 @@ dependencies = [
 name = "storage-contract"
 version = "0.2.2"
 dependencies = [
- "config-contract",
  "same-file",
  "serde",
  "thiserror",
  "time",
+ "toml-config-fill",
 ]
 
 [[package]]
@@ -1399,6 +1377,32 @@ checksum = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"
 dependencies = [
  "proc-macro2",
  "quote",
+ "syn 3.0.4",
+]
+
+[[package]]
+name = "toml-config-fill"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b73547f217e20b83dbed9b0cf619f1e5a31d28e83de9fd7493e7d18ee721f460"
+dependencies = [
+ "serde",
+ "tempfile",
+ "thiserror",
+ "time",
+ "toml-config-fill-derive",
+ "toml_edit",
+]
+
+[[package]]
+name = "toml-config-fill-derive"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ce1915f7dba3c81d70060d46a3ce63ff402a2bc4b3d90cfbf170a515f48f75de"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde_derive_internals",
  "syn 3.0.4",
 ]
 

@@ -1,6 +1,6 @@
 ```text
 actrail-kv/
-├── Cargo.toml # Cargo workspace 配置
+├── Cargo.toml # Cargo workspace 配置及 toml-config-fill 共享依赖
 ├── crates/ # Rust 库及命令 crate
 │   ├── cmd/ # 二进制入口；只解析 CLI 并调用对应 library
 │   │   ├── receiver/
@@ -37,30 +37,11 @@ actrail-kv/
 │   │   │       ├── lib.rs # 导出报告配置与格式
 │   │   │       ├── settings.rs # ReportSettings 字段与默认值
 │   │   │       └── format.rs # ReportFormat 及格式名称解析
-│   │   ├── storage/src/ # SDK 与存储实现共用的配置契约
-│   │   │   ├── lib.rs # 存储配置、覆盖类型、路径解析与配置错误
-│   │   │   ├── backends.rs # SQLite 与 NDJSON 配置和保留期
-│   │   │   ├── defaults.rs # 默认保留 7 天及 256 MiB 容量上限
-│   │   │   └── resolved.rs # 后端选择、保留期计算与输出路径保护
-│   │   └── config/
-│   │       ├── Cargo.toml # TOML 配置契约的独立包
-│   │       ├── derive/ # Config 派生宏包
-│   │       │   ├── Cargo.toml
-│   │       │   └── src/
-│   │       │       ├── lib.rs # 生成 Config 实现并提取字段注释
-│   │       │       ├── deserialize.rs # 生成基于 Serde 的业务类型解析
-│   │       │       ├── fields.rs # 从 Serde 元数据生成字段识别与别名对齐
-│   │       │       └── overrides.rs # 从配置字段生成可选覆盖结构体
-│   │       └── src/
-│   │           ├── lib.rs # 导出配置接口、派生宏和 TOML Table
-│   │           ├── config.rs # Config、RootConfig、备份和原子写回
-│   │           ├── overrides.rs # 嵌套配置与叶子字段的覆盖类型映射
-│   │           └── derive_support/
-│   │               ├── mod.rs # 连接 Serde 与 TOML 文档模型
-│   │               ├── comments.rs # 在已序列化的键和表上递归附加注释
-│   │               ├── fields.rs # 递归识别配置字段、对齐别名并收集未知字段路径
-│   │               ├── completion.rs # 补齐缺失字段并保留已有值与注释
-│   │               └── state.rs # 检测需要写回的缺省字段
+│   │   └── storage/src/ # SDK 与存储实现共用的配置契约
+│   │       ├── lib.rs # 存储配置、覆盖类型、路径解析与配置错误
+│   │       ├── backends.rs # SQLite 与 NDJSON 配置和保留期
+│   │       ├── defaults.rs # 默认保留 7 天及 256 MiB 容量上限
+│   │       └── resolved.rs # 后端选择、保留期计算与输出路径保护
 │   │
 │   ├── artifacts/src/ # 命令共享的采集记录和分析产物协议
 │   │   ├── captured_request.rs # CapturedRequest、显式 ComparisonMetadata

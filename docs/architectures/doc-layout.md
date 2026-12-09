@@ -34,11 +34,6 @@ docs/ # 项目当前状态的文档
     │   └── index.md # 接口、工厂、读取边界、时间与容量保留
     └── analyze/ # actrail-kv-analyze 专属设计
         └── pipeline.md # 输入投影、模板抽取与诊断流水线
-dev/
-└── requirements/
-    └── v0.2.1/
-        └── report-readability/
-            └── target.md [x] # 报告重复说明的精简范围与验收要求
 ```
 
 状态：`[ ]` 待开始，`[/]` 修改中，`[x]` 完成，`[-]` 待删除或待迁移走。无标记节点沿用已有文档。
