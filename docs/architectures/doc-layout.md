@@ -13,7 +13,7 @@ docs/ # 项目当前状态的文档
 ├── reference/ # 公共接口和产物契约
 │   ├── index.md # 命令接口入口
 │   ├── sdk/ [x] # 原生动态库与 Rust SDK 使用说明
-│   │   └── index.md [x] # 构建、内存数据流、默认文件与内存配置、所有权与独立升级
+│   │   └── index.md [x] # 构建与共享 SQLite 依赖、内存数据流、默认文件与内存配置、所有权与独立升级
 │   ├── receiver/ # HTTP 上报协议和采集记录格式
 │   ├── analyze/ # 分析语料、筛选和 analysis.json 格式
 │   └── report/ # 分析结果输入、配置默认值与双格式报告
@@ -31,7 +31,7 @@ docs/ # 项目当前状态的文档
     ├── receiver/ [x] # 0.2.0 通道拆分设计
     │   └── index.md [x] # HTTP 与 SDK 共享的采集服务
     ├── storage/ # Receiver、Analyzer 和 Export 的共享存储
-    │   └── index.md # 接口、工厂、读取边界、时间与容量保留
+    │   └── index.md # 接口、工厂、共享 SQLite 锁状态、读取边界、时间与容量保留
     └── analyze/ # actrail-kv-analyze 专属设计
         └── pipeline.md # 输入投影、模板抽取与诊断流水线
 ```

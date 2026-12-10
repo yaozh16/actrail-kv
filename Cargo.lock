@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "actrail-kv-analyze"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-analyzer",
  "actrail-kv-receiver",
@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-analyzer"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-artifacts",
  "analysis-contract",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-artifacts"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "analysis-contract",
  "serde",
@@ -48,7 +48,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-export"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-settings",
  "actrail-kv-storage",
@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-receiver"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-artifacts",
  "actrail-kv-storage",
@@ -82,7 +82,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-receiver-bin"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-receiver",
  "actrail-kv-settings",
@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-report"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-reporter",
  "actrail-kv-settings",
@@ -110,7 +110,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-reporter"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-artifacts",
  "analysis-contract",
@@ -124,7 +124,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-sdk"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-sdk-contracts",
  "analysis-contract",
@@ -139,7 +139,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-sdk-analyzer"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-analyzer",
  "actrail-kv-sdk-contracts",
@@ -154,7 +154,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-sdk-contracts"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -162,7 +162,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-sdk-receiver"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-receiver",
  "actrail-kv-sdk-contracts",
@@ -175,7 +175,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-sdk-reporter"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-reporter",
  "actrail-kv-sdk-contracts",
@@ -188,7 +188,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-sdk-runtime"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-sdk-contracts",
  "actrail-kv-settings",
@@ -204,7 +204,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-settings"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "anyhow",
  "fs2",
@@ -216,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "actrail-kv-storage"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "actrail-kv-artifacts",
  "fs2",
@@ -235,7 +235,7 @@ dependencies = [
 
 [[package]]
 name = "analysis-contract"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "anyhow",
  "serde",
@@ -461,16 +461,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
-name = "cc"
-version = "1.11.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69"
-dependencies = [
- "find-msvc-tools",
- "shlex",
-]
-
-[[package]]
 name = "cfg-if"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -593,12 +583,6 @@ name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
-
-[[package]]
-name = "find-msvc-tools"
-version = "0.1.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
 name = "fnv"
@@ -839,7 +823,6 @@ version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"
 dependencies = [
- "cc",
  "pkg-config",
  "vcpkg",
 ]
@@ -1046,7 +1029,7 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "report-contract"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "toml-config-fill",
@@ -1209,12 +1192,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "shlex"
-version = "2.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
-
-[[package]]
 name = "signal-hook-registry"
 version = "1.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1248,7 +1225,7 @@ dependencies = [
 
 [[package]]
 name = "storage-contract"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "same-file",
  "serde",

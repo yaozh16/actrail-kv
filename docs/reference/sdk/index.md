@@ -5,6 +5,10 @@ Rust SDK 通过 C ABI 加载原生库。receiver 持续写入采集存储，anal
 
 ## 构建与交付
 
+构建需要系统 SQLite 开发包和 pkg-config。openEuler 使用 `dnf install sqlite-devel pkgconf-pkg-config`，Debian/Ubuntu 使用 `apt install libsqlite3-dev pkg-config`。运行环境需要提供 `libsqlite3.so.0`。
+
+receiver 和 analyzer 必须动态链接同一份 SQLite，以共享进程内文件锁和 WAL 共享内存状态。构建时保持 rusqlite 的 `bundled` 功能关闭，且不设置 `SQLITE3_STATIC=1`。分别静态嵌入 SQLite 会使同一进程中的连接无法协调锁状态，可能导致 SIGBUS 或数据库损坏。原理见 [SQLite 关于同一应用链接多份 SQLite 的说明](https://www.sqlite.org/howtocorrupt.html#multiple_copies_of_sqlite_linked_into_the_same_application)。
+
 ```bash
 cargo build --release \
   -p actrail-kv-sdk-receiver \
@@ -21,6 +25,16 @@ cargo build --release \
 | `libactrail_reporter.so` | 内存报告渲染及报告导出 |
 
 宿主依赖 `crates/sdk/rust` 中的 `actrail-kv-sdk`，其依赖图不包含采集、分析或报告核心实现。C 类型和函数声明见 [actrail.h](../../../crates/sdk/native/contracts/include/actrail.h)。动态库按目标 Linux 架构和系统运行库环境构建，只加载受信任且遵守 ABI 的库。
+
+验证动态库依赖和并发采集：
+
+```bash
+readelf -d target/release/libactrail_receiver.so | grep libsqlite3
+readelf -d target/release/libactrail_analyzer.so | grep libsqlite3
+cargo test --release -p actrail-kv-sdk --test concurrency
+```
+
+两个动态库都应列出 `libsqlite3.so.0`。并发测试通过真实动态库执行 800 次写入和 20 轮分析实例创建、扫描与关闭，并检查最终记录总数。
 
 ## Rust 调用顺序
 

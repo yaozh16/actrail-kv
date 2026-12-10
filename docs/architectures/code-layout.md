@@ -101,6 +101,7 @@ actrail-kv/
 │   │   ├── lib.rs # ConfigFile 按 locator 读取、锁定并写回
 │   │   └── document.rs # 补齐缺项并保留用户值和注释
 │   │
+│   ├── storage/Cargo.toml [x] # 共享系统 SQLite，避免动态库各自嵌入独立锁状态
 │   ├── storage/src/ # 采集存储接口、后端配置和扫描筛选
 │   │   ├── lib.rs # CaptureStore、CaptureStream 和 StorageError
 │   │   ├── config.rs # 重导出独立存储配置契约
@@ -232,6 +233,7 @@ actrail-kv/
     │   │   └── config/derive.rs # 业务配置派生、递归注释和读写行为
     │   ├── sdk/ # 原生 SDK 集成测试
     │   │   ├── default_settings.rs # 隔离用户目录验证默认文件、字段覆盖和导出路径
+    │   │   ├── concurrency.rs [x] # 真实动态库并发写入、短生命周期分析和完整性回归
     │   │   ├── native.rs # 真实动态库持久采集、内存交接与输出生命周期
     │   │   └── worker_lifecycle.rs # panic 隔离和后台运行时关闭
     │   ├── settings/ # 并发补全和保留用户值
