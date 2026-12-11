@@ -5,6 +5,8 @@ use std::{collections::BTreeMap, fmt::Write};
 use actrail_kv_artifacts::{AnalysisResult, ContextDefect, DefectFactKind, MismatchPattern};
 use anyhow::{anyhow, Result};
 
+use crate::context_chart::{ContextChart, EvidencePart};
+use crate::defect_presentation::DefectTitle;
 use crate::locale::{namespace, LocaleModule, LocaleSnapshot};
 
 use super::format::{code, heading_anchor, inline, table_code};
@@ -21,7 +23,6 @@ pub(super) fn render_top_k(
         .map(|defect| (defect.id.as_str(), defect))
         .collect();
     writeln!(output, "## {}\n", l.get("section_title")?)?;
-    writeln!(output, "{}\n", l.get("intro")?)?;
     if result.top_k.is_empty() {
         writeln!(output, "{}\n", l.get("empty")?)?;
         return Ok(());
@@ -60,7 +61,7 @@ pub(super) fn render_top_k(
             defect.affected_count,
             defect.score.score,
             inline(advice),
-            table_code(id),
+            inline(&DefectTitle::build(defect, defects_locale)?),
             defect_anchor(id, defects_locale)?
         )?;
     }
@@ -88,19 +89,9 @@ fn render_defect(
 ) -> Result<()> {
     let l = locale.create(namespace::REPORT_DEFECTS)?;
     let common = locale.create(namespace::REPORT_COMMON)?;
-    writeln!(
-        output,
-        "### {} {}\n",
-        l.get("item_title")?,
-        defect_label(&defect.id)
-    )?;
+    writeln!(output, "<a id=\"{}\"></a>\n", defect_anchor(&defect.id, l)?)?;
+    writeln!(output, "### {}\n", inline(&DefectTitle::build(defect, l)?))?;
     writeln!(output, "[{}](#top-k)\n", common.get("back_to_top_k")?)?;
-    writeln!(
-        output,
-        "- {}: {}\n",
-        l.get("original_id")?,
-        code(&defect.id)
-    )?;
     writeln!(
         output,
         "- {}: window={} endpoint={} model={} schema={}",
@@ -136,8 +127,17 @@ fn render_defect(
         )?
     )?;
 
+    let chart = ContextChart::build(defect, l)?;
+    if chart.rows.len() >= 2 {
+        writeln!(output, "#### {}\n", chart.title)?;
+        // SVG 连续成块，避免 Markdown 将内部缩进解释为代码块。
+        writeln!(output, "{}\n", chart.render()?.trim())?;
+    } else {
+        writeln!(output, "{}\n", chart.insufficient)?;
+    }
+
     writeln!(output, "#### {}\n", l.get("variants_title")?)?;
-    for variant in &defect.mismatch.variants {
+    for (index, variant) in defect.mismatch.variants.iter().enumerate() {
         let evidence = &variant.representative;
         writeln!(
             output,
@@ -147,7 +147,7 @@ fn render_defect(
                 &[("count", variant.member_request_ids.len().to_string())]
             )?,
             l.get("representative")?,
-            code(&evidence.request_id),
+            format!("#{}", index + 1),
             l.format("bytes", &[("bytes", evidence.utf8_bytes.to_string())])?
         )?;
         if !evidence.sources.is_empty() {
@@ -160,10 +160,11 @@ fn render_defect(
             }
             output.push('\n');
         }
-        match &evidence.excerpt {
-            Some(excerpt) => writeln!(output, "  - {}: {}\n", l.get("content")?, code(excerpt))?,
-            None => writeln!(output, "  - {}\n", l.get("missing_variant")?)?,
-        }
+        render_evidence(
+            output,
+            evidence.excerpt.as_deref().unwrap_or(""),
+            &evidence.sources,
+        )?;
     }
 
     if !defect.mismatch.facts.is_empty() {
@@ -177,51 +178,6 @@ fn render_defect(
         }
         output.push('\n');
     }
-
-    writeln!(output, "#### {}\n", l.get("p2_title")?)?;
-    writeln!(output, "{}\n", code(&defect.recovered_stable.excerpt))?;
-    writeln!(
-        output,
-        "| {} | {} |\n|---|---:|",
-        l.get("metric_header")?,
-        l.get("value_header")?
-    )?;
-    writeln!(
-        output,
-        "| {} | {} bytes |",
-        l.get("actual_prefix")?,
-        defect.actual_prefix_bytes
-    )?;
-    writeln!(
-        output,
-        "| {} | {} bytes |",
-        l.get("potential_prefix")?,
-        defect.potential_prefix_bytes
-    )?;
-    writeln!(
-        output,
-        "| {} | {} bytes |",
-        l.get("blocked_bytes")?,
-        defect.blocked_stable_bytes
-    )?;
-    writeln!(
-        output,
-        "| {} | {} |",
-        l.get("comparable_requests")?,
-        defect.comparable_count
-    )?;
-    writeln!(
-        output,
-        "| {} | {} |",
-        l.get("affected_requests")?,
-        defect.affected_count
-    )?;
-    writeln!(
-        output,
-        "| {} | {:.3} |\n",
-        l.get("confidence")?,
-        defect.confidence
-    )?;
 
     if !defect.insights.is_empty() {
         writeln!(output, "#### {}\n", l.get("insights_title")?)?;
@@ -286,4 +242,20 @@ fn fact_label(kind: &DefectFactKind, locale: LocaleModule) -> Result<&'static st
         DefectFactKind::Reorder => "fact_reorder",
         DefectFactKind::Scope => "fact_scope",
     })
+}
+
+fn render_evidence(
+    output: &mut String,
+    text: &str,
+    sources: &[actrail_kv_artifacts::SourceLocation],
+) -> Result<()> {
+    for part in EvidencePart::split(text, sources) {
+        if !part.role.is_empty() {
+            writeln!(output, "\n<span style=\"background:{};padding:2px 8px;border-radius:5px;color:#17202a\">{}</span>\n", part.color, inline(&part.role))?;
+        }
+        if !part.content.is_empty() {
+            writeln!(output, "{}\n", code(&part.content))?;
+        }
+    }
+    Ok(())
 }

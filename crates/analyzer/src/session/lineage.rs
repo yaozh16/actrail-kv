@@ -3,7 +3,6 @@
 use std::collections::BTreeMap;
 
 use actrail_kv_artifacts::{SessionEventType, SessionReport, SessionSwitchEvent};
-use sha2::{Digest, Sha256};
 
 use crate::model::projection::{
     CacheSequence, CacheUnit, CacheUnitKind, ComparisonDomain, ContextCollectionKind,
@@ -164,31 +163,66 @@ fn comparison_domain_changed(previous: &ComparisonDomain, next: &ComparisonDomai
 
 fn run_length_summary(units: &[CacheUnit]) -> String {
     let mut runs = Vec::new();
-    let mut current: Option<(String, usize)> = None;
+    let mut current: Option<(&CacheUnit, usize)> = None;
+    // 按完整内容与身份合并，不能把截断后看似相同的不同内容误当作重复。
     for unit in units.iter().filter(|unit| is_content_bearing(unit)) {
-        let digest = unit_digest(unit);
         match &mut current {
-            Some((token, count)) if *token == digest => *count += 1,
-            Some((token, count)) => {
-                runs.push(format!("{token}x{count}"));
-                current = Some((digest, 1));
+            Some((previous, count))
+                if previous.content == unit.content
+                    && previous.kind == unit.kind
+                    && previous.source.role == unit.source.role
+                    && previous.tool_identity == unit.tool_identity =>
+            {
+                *count += 1
             }
-            None => current = Some((digest, 1)),
+            Some((previous, count)) => {
+                runs.push(describe_run(previous, *count));
+                current = Some((unit, 1));
+            }
+            None => current = Some((unit, 1)),
         }
     }
-    if let Some((token, count)) = current {
-        runs.push(format!("{token}x{count}"));
+    if let Some((unit, count)) = current {
+        runs.push(describe_run(unit, count));
     }
-    runs.join("/")
+    runs.join(" → ")
 }
 
-fn unit_digest(unit: &CacheUnit) -> String {
-    let digest = Sha256::digest(unit.content.as_bytes());
-    digest
-        .iter()
-        .take(4)
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+fn describe_run(unit: &CacheUnit, count: usize) -> String {
+    let role = match unit.source.role.as_deref() {
+        Some("system") => "系统",
+        Some("developer") => "开发者",
+        Some("user") => "用户",
+        Some("assistant") => "助手",
+        Some("tool") => "工具结果",
+        Some(other) => other,
+        None => match unit.kind {
+            CacheUnitKind::ToolDefinition => "工具定义",
+            CacheUnitKind::ToolCall => "工具调用",
+            CacheUnitKind::ToolResult => "工具结果",
+            _ => "内容",
+        },
+    };
+    let identity = unit
+        .tool_identity
+        .as_deref()
+        .map(|name| format!(" [{name}]"))
+        .unwrap_or_default();
+    let flat = unit
+        .content
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let mut excerpt: String = flat.chars().take(64).collect();
+    if flat.chars().count() > 64 {
+        excerpt.push('…');
+    }
+    let repetition = if count > 1 {
+        format!("（重复 {count} 次）")
+    } else {
+        String::new()
+    };
+    format!("{role}{identity}：{excerpt}{repetition}")
 }
 
 fn classify(prev: &CacheSequence, next: &CacheSequence) -> (SessionEventType, usize, usize) {
@@ -202,7 +236,12 @@ fn classify(prev: &CacheSequence, next: &CacheSequence) -> (SessionEventType, us
     let lcp_bytes = prev.units[..lcp]
         .iter()
         .map(|unit| unit.content.len())
-        .sum();
+        .sum::<usize>()
+        + prev
+            .units
+            .get(lcp)
+            .zip(next.units.get(lcp))
+            .map_or(0, |(left, right)| partial_prefix_bytes(left, right));
     let prev_content_len = prev
         .units
         .iter()
@@ -351,11 +390,35 @@ fn observable_content_bytes(units: &[CacheUnit]) -> usize {
 
 /// 内容性单元的连续公共前缀字节；结构起止标记的移动不算上下文刷新。
 fn content_prefix_bytes(previous: &[CacheUnit], next: &[CacheUnit]) -> usize {
-    let common = content_prefix_units(previous, next);
-    previous
+    let mut bytes = 0;
+    for (left, right) in previous
         .iter()
         .filter(|unit| is_content_bearing(unit))
-        .take(common)
-        .map(|unit| unit.content.len())
+        .zip(next.iter().filter(|unit| is_content_bearing(unit)))
+    {
+        if same_observable(left, right) {
+            bytes += left.content.len();
+        } else {
+            bytes += partial_prefix_bytes(left, right);
+            break;
+        }
+    }
+    bytes
+}
+
+/// 首个变化内容单元内的相同字符前缀，不跨角色、工具或结构身份累计。
+fn partial_prefix_bytes(left: &CacheUnit, right: &CacheUnit) -> usize {
+    if !is_content_bearing(left)
+        || left.kind != right.kind
+        || left.alignment_key != right.alignment_key
+        || left.hierarchy.collection != right.hierarchy.collection
+    {
+        return 0;
+    }
+    left.content
+        .chars()
+        .zip(right.content.chars())
+        .take_while(|(left, right)| left == right)
+        .map(|(character, _)| character.len_utf8())
         .sum()
 }

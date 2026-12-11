@@ -1,0 +1,3 @@
+# 配置写入产生的锁和自动备份。
+.settings.toml.lock
+settings.*.toml.bak

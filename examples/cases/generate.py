@@ -28,6 +28,7 @@ class DiagnosticCase:
 
     def __init__(self):
         self.records = []
+        self.previous_inputs = {}
 
     @staticmethod
     def message(content, role="system"):
@@ -37,8 +38,26 @@ class DiagnosticCase:
         payload = {"model": "demo-model", "messages": messages}
         if tools is not None:
             payload["tools"] = tools
-        if usage is not None:
-            payload["_actrail_response_usage"] = usage
+        session_key = session or component
+        # 示例 token 按输入字节折算；同会话公共前缀用于合成缓存量。
+        input_bytes = "\n".join(
+            json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+            for item in [*(tools or []), *messages]
+        ).encode("utf-8")
+        previous = self.previous_inputs.get(session_key, b"")
+        common_bytes = 0
+        for left, right in zip(previous, input_bytes):
+            if left != right:
+                break
+            common_bytes += 1
+        self.previous_inputs[session_key] = input_bytes
+        response = "已核对上下文，以下给出结论、依据和下一步操作。"
+        payload["_actrail_response_usage"] = {
+            **(usage or {}),
+            "prompt_tokens": (len(input_bytes) + 3) // 4,
+            "cached_tokens": (common_bytes + 3) // 4,
+            "completion_tokens": (len(response.encode("utf-8")) + 3) // 4,
+        }
         self.records.append({
             "captured_at": f"2026-12-01T09:00:{len(self.records):02d}Z",
             "source": f"synthetic-example/{component}",
@@ -51,11 +70,12 @@ class DiagnosticCase:
             "payload": payload,
         })
 
-    def workspace(self):
-        # 工作区名提前出现，阻断后续稳定工程规范。
-        for workspace in ["billing-api", "search-service", "inventory-worker", "auth-gateway"]:
-            self.add("coding-workspace", [self.message(
-                f"你是研发助手。\n当前工作区：{workspace}\n{self.ENGINEERING}"
+    def updated_time(self):
+        # 更新时间插在固定工程规则之前，每次刷新都会改变模型可见前部。
+        for updated_at in ["2026-11-27 16:05", "2026-11-29 10:12",
+                           "2026-11-30 18:26", "2026-12-01 08:41"]:
+            self.add("coding-time", [self.message(
+                f"你是研发助手，负责维护订单服务。\n工作区信息更新时间：{updated_at}。\n{self.ENGINEERING}"
             ), self.message("请检查当前模块的错误处理。", "user")])
 
     def policy(self):
@@ -76,13 +96,16 @@ class DiagnosticCase:
             self.add("account-context", [self.message(visible),
                 self.message(self.SUPPORT), self.message("说明当前账户的服务范围。", "user")])
 
-    def retrieval(self):
-        # 检索分支有时插入片段，形成同一区域的插入缺失与内容变化事实。
-        for snippet in [None, "检索结果：发布窗口为每周三晚间。",
-                        "检索结果：紧急修复需由值班负责人审批。", "检索结果：回滚前应确认数据库兼容性。"]:
-            messages = [] if snippet is None else [self.message(snippet)]
+    def memory(self):
+        # 用户记忆随会话加载，在固定执行规则之前插入动态上下文。
+        for memory in [None, "用户记忆：偏好先给结论，再列出操作步骤。",
+                       "用户记忆：维护订单服务，发布前需要值班负责人审批。",
+                       "用户记忆：工作区使用中文文档，示例命令使用 Bash。"]:
+            messages = [self.message("你是团队研发助手，协助维护订单服务与发布流程。")]
+            if memory is not None:
+                messages.append(self.message(f"<memory>{memory}</memory>"))
             messages += [self.message(self.RETRIEVAL), self.message("介绍生产发布的注意事项。", "user")]
-            self.add("knowledge-search", messages)
+            self.add("user-memory", messages)
 
     def tools(self):
         # 工具身份不变，注册顺序漂移阻断工具之后的提示词。
@@ -114,20 +137,49 @@ class DiagnosticCase:
         for i, messages in enumerate(turns):
             # 演示上报指标路径；所有数值均为合成值，不代表线上测量。
             self.add("incident-assistant", messages, session="incident-refresh", usage={
-                "prompt_tokens": 100 + i * 20, "cached_tokens": [0, 80, 100, 120, 0, 140, 160][i],
-                "completion_tokens": 24, "ttft_ms": [180, 55, 50, 48, 210, 60, 55][i],
+                "ttft_ms": [180, 55, 50, 48, 210, 60, 55][i],
                 "total_ms": 850 + i * 30,
             })
         for n in range(1, 5):
             self.add("incident-assistant", history[:n], session="incident-append-only")
 
+    def long_context(self):
+        # 长期规则和操作手册之间插入动态日期，展示共享上下文首尾省略。
+        introduction = "你是生产发布审核助手，依据以下团队规则审查变更。\n"
+        rules = [
+            "变更必须关联需求编号、负责人、影响服务和预计发布窗口。",
+            "数据库迁移需要同时说明旧版本兼容策略和回滚步骤。",
+            "涉及支付链路时，先核对幂等键、重试上限和超时设置。",
+            "发布前检查告警基线，确认错误率和延迟没有异常波动。",
+            "流量按小比例逐步切换，每一步记录观察时间和验收结果。",
+            "配置变更须明确默认值、覆盖范围以及配置生效方式。",
+            "所有操作记录保留执行人、时间和关联工单，便于复盘。",
+            "审核结论应区分已验证事项和待处理事项，并指明负责人。",
+        ]
+        prefix = introduction + "\n".join(rules) + "\n团队规则结束。\n"
+        suffix = "\n发布操作手册：\n" + "\n".join([
+            "第一步：检查构建产物、版本号与审批记录是否一致。",
+            "第二步：确认备份完成，并在隔离环境验证恢复步骤。",
+            "第三步：选择一台实例部署，执行登录、下单和退款检查。",
+            "第四步：观察日志中的错误类型，核对新旧版本指标差异。",
+            "第五步：逐批扩大流量，每批完成后确认业务指标正常。",
+            "第六步：若错误率超出阈值，暂停扩容并执行预定回滚。",
+            "第七步：记录最终版本、部署范围和遗留问题处理计划。",
+            "第八步：通知值班人员接手观察，并归档本次发布记录。",
+        ]) + "\n操作手册结束。"
+        for date in ["2026-10-08", "2026-11-19", "2026-12-01", "2026-09-23"]:
+            self.add("release-long-context", [self.message(
+                prefix + f"本次审核日期：{date}" + suffix
+            ), self.message("请审核订单服务的连接池配置变更。", "user")])
+
     def write(self):
-        self.workspace()
+        self.updated_time()
         self.policy()
         self.representation()
-        self.retrieval()
+        self.memory()
         self.tools()
         self.sessions()
+        self.long_context()
         destination = Path(__file__).with_name("requests.ndjson")
         destination.write_text("".join(json.dumps(record, ensure_ascii=False) + "\n"
                                        for record in self.records), encoding="utf-8")

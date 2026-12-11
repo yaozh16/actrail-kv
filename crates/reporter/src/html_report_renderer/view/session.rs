@@ -6,14 +6,13 @@ use anyhow::Result;
 
 use actrail_kv_artifacts::{SessionEventType, SessionReport, SessionSwitchEvent};
 
-use super::super::format::{ratio, short_id};
+use super::super::format::ratio;
 use crate::locale::{namespace, LocaleModule, LocaleSnapshot};
 
 pub(crate) struct SessionView {
     pub(crate) title: String,
     pub(crate) intro: String,
     pub(crate) metrics: Vec<MetricView>,
-    pub(crate) note: String,
     pub(crate) endpoints_label: String,
     pub(crate) endpoints: String,
     pub(crate) models_label: String,
@@ -230,7 +229,6 @@ pub(crate) fn build(reports: &[SessionReport], locale: LocaleSnapshot) -> Result
                 label: l.get("abandoned")?.to_string(),
             },
         ],
-        note: l.get("note")?.to_string(),
         endpoints_label: l.get("endpoints")?.to_string(),
         endpoints,
         models_label: l.get("models")?.to_string(),
@@ -334,8 +332,8 @@ fn build_event(event: &SessionSwitchEvent, index: usize, l: LocaleModule) -> Res
         risk: event_is_refresh(event)
             .then(|| l.get("event_refresh").map(str::to_string))
             .transpose()?,
-        previous_request: short_id(&event.prev_request_id),
-        next_request: short_id(&event.next_request_id),
+        previous_request: format!("#{}", previous_sequence),
+        next_request: format!("#{}", next_sequence),
         structural_prefix: format!("{} units / {} B", event.lcp_units, event.lcp_bytes),
         retained_prefix: format!("{} B", event.retained_prefix_bytes),
         reuse_ratio: event

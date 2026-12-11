@@ -1,6 +1,8 @@
 //! 本文件公开内存或文件分析结果加载与 HTML/GFM Markdown 报告生成入口。
 
 pub mod config;
+mod context_chart;
+mod defect_presentation;
 mod html_report_renderer;
 pub mod locale;
 mod markdown_report_renderer;

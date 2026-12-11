@@ -110,7 +110,7 @@
 | `defects[].recovered_stable.sources[].role?` | string | message role |
 | `defects[].recovered_stable.utf8_bytes` | integer | 保守的连续 P2 bytes |
 | `defects[].recovered_stable.support_count` | integer | 支持该 P2 并参与本问题的成员数 |
-| `defects[].recovered_stable.excerpt` | string | 有界 P2 摘录 |
+| `defects[].recovered_stable.excerpt` | string | 完整 P2 恢复段正文；旧产物可能仅包含有界摘录 |
 | `defects[].actual_prefix_bytes` | integer | 当前 P1 的可观察 bytes |
 | `defects[].potential_prefix_bytes` | integer | 结构反事实下 `P1 + P2` 的 bytes |
 | `defects[].blocked_stable_bytes` | integer | 被 X 阻断的保守 P2 bytes |
@@ -151,7 +151,7 @@
 | `session_reports[].events[].domain_changed` | boolean | 该相邻对的比较域是否变化 |
 | `session_reports[].events[].next_total_bytes` / `.recomputed_bytes` | integer | 下一条总字节与切换后需重算字节 |
 | `session_reports[].events[].stable_after_switch_bytes` | integer | 分歧点后连续对齐稳定段字节；可为 0 |
-| `session_reports[].events[].next_block_runs` | string | 下一条内容性单位稳定块 run-length 摘要（如 `aabbccddx4/…`） |
+| `session_reports[].events[].next_block_runs` | string | 下一条请求的角色与内容摘录顺序（如 `系统：固定规则 → 用户：问题`），连续相同块附重复次数 |
 | `prefix_reuse?` | object | 会话内相邻请求对的结构复用率汇总；无会话对时缺省 |
 | `prefix_reuse.sessions` / `.request_pairs` | integer | 参与统计的会话数与相邻请求对数 |
 | `prefix_reuse.lcp_bytes` / `.context_bytes` | integer | Σ 公共前缀字节 / Σ 上下文总字节 |

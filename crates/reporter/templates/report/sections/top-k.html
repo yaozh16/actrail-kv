@@ -1,6 +1,5 @@
 <section id="top-k">
   <h2>{{ report.top_k.title }}</h2>
-  <p class="muted">{{ report.top_k.intro_before }}<code>top_k[]</code>{{ report.top_k.intro_after }}</p>
   {% if let Some(empty) = report.top_k.empty %}
     <p class="muted">{{ empty }}</p>
   {% else %}
@@ -25,7 +24,7 @@
             <td>{{ row.affected }}</td>
             <td>{{ row.score }}</td>
             <td>{{ row.advice }}</td>
-            <td><a href="#defect-{{ row.defect_id }}"><code>{{ row.defect_id }}</code></a></td>
+            <td><a href="#defect-{{ row.defect_id }}">{{ row.label }}</a></td>
           </tr>
         {% endfor %}
       </tbody>

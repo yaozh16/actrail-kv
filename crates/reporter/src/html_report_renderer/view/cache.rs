@@ -153,7 +153,7 @@ fn build_row(metric: &KvCacheMetric, locale: LocaleSnapshot) -> Result<CacheRowV
     };
     Ok(CacheRowView {
         sequence: metric.sequence,
-        request_id: metric.request_id.chars().take(12).collect(),
+        request_id: format!("#{}", metric.sequence),
         prompt: tokens(metric.prompt_tokens),
         cached: tokens(metric.cached_tokens),
         miss: tokens(metric.miss_tokens),

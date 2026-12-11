@@ -17,14 +17,15 @@ fn diagnostic_case_exposes_core_diagnostics_with_default_options() {
     )
     .expect("analysis succeeds");
 
-    assert_eq!(result.run.analyzed_records, 31);
+    assert_eq!(result.run.analyzed_records, 35);
     assert!(result.run.skipped_records.is_empty());
     // 每个业务组件都必须产生对应证据，不能由其他组件偶然满足事实覆盖。
     for (agent, kind) in [
-        ("coding-workspace", DefectFactKind::ContentVariation),
+        ("coding-time", DefectFactKind::ContentVariation),
+        ("release-long-context", DefectFactKind::ContentVariation),
         ("support-policy", DefectFactKind::FixedVariants),
         ("account-context", DefectFactKind::StructuredDataEquivalent),
-        ("knowledge-search", DefectFactKind::InsertionDeletion),
+        ("user-memory", DefectFactKind::InsertionDeletion),
         ("tool-router", DefectFactKind::Reorder),
     ] {
         assert!(
@@ -34,6 +35,30 @@ fn diagnostic_case_exposes_core_diagnostics_with_default_options() {
             }),
             "missing {kind:?} for {agent}"
         );
+    }
+    for defect in &result.defects {
+        for variant in &defect.mismatch.variants {
+            let prefix = variant
+                .representative
+                .prefix
+                .as_ref()
+                .expect("prefix evidence");
+            assert_eq!(prefix.content.len(), prefix.utf8_bytes);
+        }
+    }
+    for agent in ["coding-time", "user-memory"] {
+        let defect = result
+            .defects
+            .iter()
+            .find(|defect| defect.comparison_group.agent_key.as_deref() == Some(agent))
+            .unwrap();
+        assert!(defect.mismatch.variants.iter().all(|variant| variant
+            .representative
+            .prefix
+            .as_ref()
+            .unwrap()
+            .content
+            .contains("研发助手")));
     }
     assert!(result.top_k.len() >= 5);
     assert!(result.templates.iter().any(|template| template
@@ -62,9 +87,9 @@ fn diagnostic_case_exposes_core_diagnostics_with_default_options() {
         .any(
             |metric| matches!(metric.basis, CacheMetricBasis::Reported) && metric.ttft_ms.is_some()
         ));
-    assert!(result
-        .cache_metrics
-        .iter()
-        .any(|metric| matches!(metric.basis, CacheMetricBasis::Estimated)
-            && metric.prompt_tokens.is_none()));
+    assert!(result.cache_metrics.iter().all(|metric| matches!(
+        metric.basis,
+        CacheMetricBasis::Reported
+    ) && metric.prompt_tokens.is_some()
+        && metric.cached_tokens <= metric.prompt_tokens));
 }

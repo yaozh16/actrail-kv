@@ -23,7 +23,6 @@ pub(crate) struct ReportView {
     pub(crate) title: String,
     pub(crate) document_title: String,
     pub(crate) summary: String,
-    pub(crate) limitations: String,
     pub(crate) prefix_reuse: Option<PrefixReuseView>,
     pub(crate) top_k: TopKView,
     pub(crate) defects: DefectsView,
@@ -48,7 +47,6 @@ impl ReportView {
                     ("defects", result.defects.len().to_string()),
                 ],
             )?,
-            limitations: common.get("limitations")?.to_string(),
             prefix_reuse: result
                 .prefix_reuse
                 .as_ref()

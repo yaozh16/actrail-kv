@@ -36,7 +36,7 @@ fn assert_gfm_tables_are_contiguous(markdown: &str) {
 }
 
 #[test]
-fn renders_all_report_sections_as_pure_gfm() {
+fn renders_all_report_sections_with_inline_svg() {
     let mut result = crate::result_loader::tests::fixture();
     result.prefix_reuse = Some(PrefixReuseSummary {
         sessions: 1,
@@ -199,23 +199,31 @@ fn renders_all_report_sections_as_pure_gfm() {
         "被阻断稳定字节",
         "P1",
         "X 变体",
-        "P2 稳定证据",
         "首次刷新",
         "TTFT",
-        "成员衰减",
+        "各片段覆盖率",
         "结构骨架",
     ] {
         assert!(markdown.contains(field), "missing {field}: {markdown}");
     }
-    for raw_html in ["<style", "<svg", "<details"] {
+    assert!(markdown.contains("<svg xmlns="));
+    assert!(
+        markdown.contains("&#60;script&#62;alert(1)&#60;/script&#62;")
+            || markdown.contains("&lt;script&gt;alert(1)&lt;/script&gt;")
+    );
+    for raw_html in ["<style"] {
         assert!(!markdown.contains(raw_html), "raw HTML leaked: {raw_html}");
     }
     assert!(markdown.contains("&lt;b&gt;统一生成方式&lt;/b&gt;"));
     assert!(markdown.contains("`<script>alert(1)</script>`"));
     assert!(markdown.contains("#### 会话事件：`…<b>{ratio}</b>`"));
     assert!(markdown.contains("段「`<script>{ratio}</script>`」"));
-    assert!(markdown.contains("### 缺陷 defect\n"));
-    assert!(markdown.contains("[`defect`](#缺陷-defect)"));
+    assert!(markdown.contains("### 动态内容导致前缀复用中断 · "));
+    assert!(!markdown.contains("### &lt;b&gt;统一生成方式"));
+    assert!(markdown.contains("<a id=\"缺陷-defect\"></a>"));
+    assert!(markdown.contains("[动态内容导致前缀复用中断 · "));
+    assert!(markdown.contains("](#缺陷-defect)"));
+    assert!(!markdown.contains("#### P2 稳定证据"));
     assert_gfm_tables_are_contiguous(&markdown);
 }
 
@@ -236,5 +244,6 @@ fn english_locale_translates_ui_but_preserves_analysis_insights() {
     assert!(markdown.contains("## Defect Details"));
     assert!(!markdown.contains("## 缺陷详情"));
     assert!(markdown.contains("&lt;b&gt;统一生成方式&lt;/b&gt;"));
+    assert!(!markdown.contains("#### P2 稳定证据"));
     assert_gfm_tables_are_contiguous(&markdown);
 }

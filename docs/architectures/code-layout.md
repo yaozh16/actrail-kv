@@ -45,7 +45,7 @@ actrail-kv/
 │   │
 │   ├── artifacts/src/ # 命令共享的采集记录和分析产物协议
 │   │   ├── captured_request.rs # CapturedRequest、显式 ComparisonMetadata
-│   │   ├── analysis_result.rs # AnalysisResult、template、统一 ContextDefect、Top K ID
+│   │   ├── analysis_result.rs # AnalysisResult、template、统一 ContextDefect、代表请求前部证据与 Top K ID
 │   │   ├── analysis_result/
 │   │   │   ├── session.rs # 会话刷新、逐请求前缀复用度与事件协议
 │   │   │   ├── prefix_reuse.rs # 结构复用率与可恢复上界协议
@@ -169,7 +169,8 @@ actrail-kv/
 │   │   ├── diagnosis/
 │   │   │   ├── episode/
 │   │   │   │   ├── locator.rs # 从全部符号成员定位唯一 P1/X/P2 region
-│   │   │   │   ├── variant.rs # 每成员一次的 X 变体和 P2 证据构造
+│   │   │   │   ├── prefix.rs # 从每个代表请求的真实 X 边界提取完整前部证据
+│   │   │   │   ├── variant.rs # 每成员一次的 X 变体和完整 P2 证据构造
 │   │   │   │   ├── model.rs # DefectCandidate、EpisodeVariant 与诊断配置契约导出
 │   │   │   │   └── mod.rs
 │   │   │   ├── facts/
@@ -184,7 +185,7 @@ actrail-kv/
 │   │   │   └── mod.rs # 已唯一化 candidate 的评分、稳定全排序、Top K
 │   │   ├── session/
 │   │   │   ├── mod.rs # 会话 prefix-switch 与结构复用率模块入口
-│   │   │   ├── lineage.rs # 会话时间线、上下文刷新与相邻对分类
+│   │   │   ├── lineage.rs # 含变化单元内部字符前缀的复用度； 会话时间线、上下文刷新、相邻对分类及角色/内容块摘要
 │   │   │   └── reuse.rs # 结构复用率汇总与可恢复上界
 │   │   ├── run/
 │   │   │   ├── pipeline.rs # 内存分析计算、artifact 映射与 CLI 原子输出包装
@@ -193,6 +194,11 @@ actrail-kv/
 │   │
 │   └── reporter/ # 读取 analysis.json 并渲染报告
 │       ├── src/
+│       │   ├── defect_presentation/mod.rs # 双格式缺陷类型与位置命名
+│       ├── context_chart/ # HTML 与 Markdown 共用的 SVG 渲染
+│       │   │   ├── mod.rs # 编译期 SVG 模板渲染入口
+│       │   │   ├── model.rs # 角色卡与正文分离的上下文 SVG 展示模型
+│       │   │   └── evidence.rs # 按来源顺序拆分角色、结构和正文证据
 │       │   ├── config.rs # 重导出报告配置契约
 │       │   ├── result_loader.rs # 内存/文件统一加载和 schema、引用、P2、score 校验
 │       │   ├── html_report_renderer/
@@ -205,7 +211,7 @@ actrail-kv/
 │       │   │       ├── prefix_reuse.rs # 复用率与真实命中对照
 │       │   │       ├── session.rs # 会话刷新、逐轮与事件
 │       │   │       ├── cache.rs # KV 缓存指标
-│       │   │       └── prefix_tree.rs # 前缀树、成员衰减与 SVG 坐标
+│       │   │       └── prefix_tree.rs # 模板编号、前缀树、成员衰减与 SVG 坐标
 │       │   ├── locale/ # 全局 locale 工厂、快照与 namespace 子表
 │       │   │   ├── mod.rs # Locale、namespace 常量与公共 API
 │       │   │   ├── factory.rs # 全局语言兼容入口与独立实例语言快照
@@ -224,8 +230,13 @@ actrail-kv/
 │       │   └── lib.rs
 │       └── templates/report/ # 编译期嵌入的 HTML、CSS 与区块 partial
 │           ├── layout.html # 文档头、CSP、全局编排
+│           ├── navigation.js # 章节编号与侧边导航
 │           ├── styles.css # 全部静态报告样式
 │           └── sections/ # Top K、缺陷、会话、缓存与前缀树模板
+│               └── defects/ # 缺陷对照图模板
+│                   ├── chart.html # HTML 图形容器与标题
+│                   ├── node.svg # 共享上下文与变化分支节点
+│                   └── context.svg # HTML 与 Markdown 共用的自动转义 SVG
 │
 ├── examples/
 │   ├── quickstart/

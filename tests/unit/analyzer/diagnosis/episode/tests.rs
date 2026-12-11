@@ -103,7 +103,7 @@ fn template(values: &[&str], p2: &str) -> RequestTemplate {
 
 #[test]
 fn content_variants_form_one_episode_and_count_each_member_once() {
-    let p2 = "stable recovery".repeat(8);
+    let p2 = "稳定恢复正文。".repeat(80) + "完整尾部标记";
     let defect = diagnose_template(
         &template(&["north", "south", "east", "west"], &p2),
         &DiagnosisConfig::default(),
@@ -111,11 +111,27 @@ fn content_variants_form_one_episode_and_count_each_member_once() {
     )
     .pop()
     .unwrap();
+    for variant in &defect.variants {
+        let prefix = variant.representative.prefix.as_ref().expect("prefix");
+        assert_eq!(prefix.content, "prefix");
+        assert_eq!(prefix.utf8_bytes, 6);
+    }
     assert_eq!(defect.pattern, MismatchPattern::ValueMismatch);
     assert_eq!(defect.comparable_count, 4);
     assert_eq!(defect.affected_count, 3);
     assert_eq!(defect.variants.len(), 4);
     assert_eq!(defect.blocked_stable_bytes, p2.len());
+    assert_eq!(defect.recovered_stable.excerpt, p2);
+    assert_eq!(defect.recovered_stable.utf8_bytes, p2.len());
+    assert_eq!(
+        defect
+            .recovered_stable
+            .sources
+            .iter()
+            .map(|source| source.byte_end.unwrap() - source.byte_start.unwrap())
+            .sum::<usize>(),
+        p2.len()
+    );
     assert!(defect
         .facts
         .iter()
@@ -248,4 +264,44 @@ fn domain() -> ComparisonDomain {
         dialect: "dialect".into(),
         adapter_revision: "revision".into(),
     }
+}
+
+#[test]
+fn prefix_evidence_keeps_earlier_insertions_and_stops_at_missing_region_boundary() {
+    let member = sequence("member", &["before", "remembered", "change", "tail"]);
+    let map = MemberCoordinateMap {
+        member_request_id: member.request_id.clone(),
+        bindings: vec![
+            binding("before", 0, "before"),
+            binding("change", 2, "change"),
+            binding("tail", 3, "tail"),
+        ],
+        unmatched_runs: vec![],
+    };
+    let part = super::variant::LocatedPart {
+        coordinate_id: None,
+        content_digest: "change".into(),
+        content: "change".into(),
+        source: actrail_kv_artifacts::SourceLocation {
+            json_path: "$.messages[2].content".into(),
+            logical_scope: vec![],
+            unit_index: Some(2),
+            byte_start: Some(0),
+            byte_end: Some(6),
+            role: Some("system".into()),
+        },
+        observable_bytes: 6,
+        stable_identity: None,
+        kind: "binding",
+    };
+    let prefix = super::prefix::extract(&member, &map, 2, &[part]);
+    assert_eq!(prefix.content, "beforeremembered");
+    assert_eq!(prefix.sources.len(), 2);
+
+    let missing_member = sequence("member", &["before", "remembered", "tail"]);
+    let mut missing_map = map;
+    missing_map.bindings[1].state = CoordinateBindingState::Gap;
+    missing_map.bindings[2] = binding("tail", 2, "tail");
+    let prefix = super::prefix::extract(&missing_member, &missing_map, 2, &[]);
+    assert_eq!(prefix.content, "beforeremembered");
 }

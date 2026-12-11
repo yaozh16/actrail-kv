@@ -13,6 +13,9 @@
 # dev files should be kept local
 /dev/
 
+# Local maintenance tools
+/local/
+
 
 # Local storage configuration and runtime output
 /settings.json
@@ -46,3 +49,5 @@
 capture_*_*_*_*.ndjson
 .writer.lock
 .snapshot.lock
+
+local/

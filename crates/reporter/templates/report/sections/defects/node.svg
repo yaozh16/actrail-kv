@@ -1,0 +1,16 @@
+{# 绘制共享上下文或变化分支，角色卡与正文分开排版。 #}
+<g transform="translate({{ node.x }} {{ node.y }})">
+  <rect width="300" height="{{ node.height }}" rx="8" fill="{{ node.color }}" stroke="#8595a5" />
+  <text x="13" y="24" font-weight="600">{{ node.label }}</text>
+  {% if let Some(badge) = node.badge %}
+  <rect x="45" y="9" width="{{ node.badge_width }}" height="20" rx="5" fill="#f8d8d4" />
+  <text x="51" y="23" font-size="11" font-family="monospace" fill="#843c36">{{ badge }}</text>
+  {% endif %}
+  <g transform="translate({{ node.cell.x }} 0)">
+  {% for line in node.cell.lines %}
+    {% if line.is_role %}<rect x="0" y="{{ line.y }}" width="{{ line.width }}" height="21" rx="5" fill="{{ line.color }}" />{% endif %}
+    {% if line.is_omitted %}<rect x="0" y="{{ line.y }}" width="274" height="21" rx="4" fill="#f3f4f6" stroke="#8793a0" stroke-dasharray="4 3" />{% endif %}
+    <text x="{% if line.is_role || line.is_omitted %}8{% else %}0{% endif %}" y="{{ line.text_y }}" font-size="13" font-family="monospace" xml:space="preserve">{{ line.text }}</text>
+  {% endfor %}
+  </g>
+</g>

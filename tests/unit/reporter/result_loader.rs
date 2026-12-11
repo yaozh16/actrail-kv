@@ -227,8 +227,13 @@ fn variant(
         fingerprint: fingerprint.into(),
         member_request_ids: members.iter().map(|member| (*member).into()).collect(),
         representative: VariantEvidence {
+            prefix: None,
             request_id: representative.into(),
-            sources: vec![source.clone()],
+            sources: vec![SourceLocation {
+                byte_start: Some(0),
+                byte_end: Some(excerpt.len()),
+                ..source.clone()
+            }],
             utf8_bytes: excerpt.len(),
             excerpt: Some(excerpt.into()),
         },

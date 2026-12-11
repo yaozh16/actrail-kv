@@ -6,10 +6,13 @@
   <div class="pt-metric"><b>{{ cache.reported }}</b>{{ cache.reported_label }}</div>
   <div class="pt-metric"><b>{{ cache.estimated }}</b>{{ cache.estimated_label }}</div>
 </div>
+{% for group in cache.groups %}
+<details class="sx-detail">
+<summary>{{ cache.session_header }} {{ group.label }} · {{ group.rows.len() }} {{ cache.requests_label }}</summary>
+<div style="overflow-x:auto">
 <table class="pt-table">
   <thead>
     <tr>
-      <th>{{ cache.session_header }}</th>
       <th>{{ cache.sequence_header }}</th>
       <th>{{ cache.request_header }}</th>
       <th>{{ cache.prompt_header }}</th>
@@ -25,11 +28,8 @@
     </tr>
   </thead>
   <tbody>
-    {% for group in cache.groups %}
-      <tr><td colspan="13" style="background:#f8f9f9"><strong>{{ cache.session_header }} {{ group.label }}</strong></td></tr>
       {% for row in group.rows %}
         <tr>
-          <td></td>
           <td>{{ row.sequence }}</td>
           <td><code>{{ row.request_id }}</code></td>
           <td>{{ row.prompt }}</td>
@@ -44,6 +44,8 @@
           <td>{{ row.detail }}</td>
         </tr>
       {% endfor %}
-    {% endfor %}
   </tbody>
 </table>
+</div>
+</details>
+{% endfor %}

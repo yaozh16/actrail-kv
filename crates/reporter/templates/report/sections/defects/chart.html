@@ -1,0 +1,13 @@
+{# 展示真实请求的前缀、变化区域和后续稳定证据；Askama 负责文本转义。 #}
+{% if defect.chart.rows.len() < 2 %}
+<p class="muted">{{ defect.chart.insufficient }}</p>
+{% else %}
+<figure class="context-chart">
+  <figcaption><strong>{{ defect.chart.title }}</strong></figcaption>
+  <div class="context-chart-scroll">
+{% let chart = defect.chart %}
+    {% include "report/sections/defects/context.svg" %}
+  </div>
+</figure>
+
+{% endif %}
