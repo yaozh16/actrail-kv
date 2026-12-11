@@ -314,3 +314,30 @@ fn prefix_reuse_is_absent_without_session_pairs() {
         "单请求没有可比较的相邻对，不应产出 prefix_reuse"
     );
 }
+
+#[test]
+fn session_blocks_show_roles_content_and_only_merge_identical_runs() {
+    let same_start = "相同的长文本".repeat(20);
+    let next = chat(vec![
+        json!({"role":"system","content":"固定规则"}),
+        json!({"role":"user","content":"检查发布"}),
+        json!({"role":"user","content":"检查发布"}),
+        json!({"role":"assistant","content":"检查发布"}),
+        json!({"role":"user","content":format!("{same_start}甲")}),
+        json!({"role":"user","content":format!("{same_start}乙")}),
+    ]);
+    let result = analyze_with_session(
+        vec![
+            chat(vec![json!({"role":"system","content":"固定规则"})]),
+            next,
+        ],
+        Some("readable-blocks"),
+    );
+    let blocks = &result.session_reports[0].events[0].next_block_runs;
+    assert!(
+        blocks.starts_with("系统：固定规则 → 用户：检查发布（重复 2 次） → 助手：检查发布"),
+        "{blocks}"
+    );
+    assert_eq!(blocks.matches("重复").count(), 1);
+    assert_eq!(blocks.matches(" → ").count(), 4);
+}

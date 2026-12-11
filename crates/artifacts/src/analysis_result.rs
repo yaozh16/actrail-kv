@@ -184,11 +184,22 @@ pub struct MismatchVariant {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VariantEvidence {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefix: Option<PrefixEvidence>,
     pub request_id: String,
     pub sources: Vec<SourceLocation>,
     pub utf8_bytes: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub excerpt: Option<String>,
+}
+
+/// 代表请求在当前变化区域之前的完整模型可见内容。
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrefixEvidence {
+    pub sources: Vec<SourceLocation>,
+    pub utf8_bytes: usize,
+    pub content: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -197,6 +208,7 @@ pub struct RecoveredStable {
     pub sources: Vec<SourceLocation>,
     pub utf8_bytes: usize,
     pub support_count: usize,
+    /// 完整恢复段正文；旧分析产物可能只保留开头摘录。
     pub excerpt: String,
 }
 

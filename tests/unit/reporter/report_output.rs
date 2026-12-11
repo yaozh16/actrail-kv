@@ -31,6 +31,15 @@ fn default_mode_generates_html_and_markdown_from_html_or_md_base() {
         let markdown = fs::read_to_string(directory.path().join("report.md")).expect("markdown");
         assert!(html.starts_with("<!doctype html>"));
         assert!(markdown.starts_with("# LLM KV 缓存结构诊断"));
+        let svg = |report: &str| {
+            let start = report.find("<svg xmlns=").expect("inline SVG");
+            let end = start + report[start..].find("</svg>").expect("SVG end") + 6;
+            report[start..end]
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        assert_eq!(svg(&html), svg(&markdown));
 
         let _guard = LOCALE_TEST_LOCK.lock().expect("locale test lock");
         LocaleFactory::set_locale(Locale::ZhCn).expect("zh locale");
@@ -97,6 +106,9 @@ fn explicit_format_writes_exact_output_path_only() {
     assert!(fs::read_to_string(&markdown)
         .expect("markdown")
         .starts_with("# LLM KV 缓存结构诊断"));
+    assert!(fs::read_to_string(&markdown)
+        .expect("markdown SVG")
+        .contains("<svg xmlns="));
     assert!(!directory.path().join("custom.md.out.html").exists());
 }
 

@@ -50,7 +50,7 @@ pub struct SessionSwitchEvent {
     pub next_total_bytes: usize,
     pub recomputed_bytes: usize,
     pub stable_after_switch_bytes: usize,
-    /// 下一条请求内容性单位的稳定块 run-length 摘要（如 4 个相同块为 x4）。
+    /// 下一条请求按角色及内容摘录排列的块摘要，连续相同块附重复次数。
     pub next_block_runs: String,
 }
 

@@ -46,78 +46,100 @@ pub(super) fn render(
         estimated
     )?;
 
-    writeln!(
-        output,
-        "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
-        l.get("session")?,
-        l.get("sequence")?,
-        l.get("request")?,
-        l.get("prompt")?,
-        l.get("cached")?,
-        l.get("miss")?,
-        l.get("output")?,
-        l.get("ttft")?,
-        l.get("total")?,
-        l.get("hit_rate")?,
-        l.get("delta")?,
-        l.get("basis")?,
-        l.get("detail")?
-    )?;
-    output.push_str("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|\n");
+    let mut groups = std::collections::BTreeMap::<_, Vec<_>>::new();
     for metric in &result.cache_metrics {
-        let session = match metric.session_key.as_deref() {
-            Some(session) => table_code(session),
-            None => l.get("no_session")?.to_string(),
-        };
-        let tokens = |value: Option<u32>| {
-            value
-                .map(|value| value.to_string())
-                .unwrap_or_else(|| "—".to_string())
-        };
-        let latency = |value: Option<u64>| match value {
-            Some(value) => l.format("milliseconds", &[("value", value.to_string())]),
-            None => Ok("—".to_string()),
-        };
-        let delta = metric
-            .hit_rate_delta
-            .map(|value| {
-                format!(
-                    "{}{:.1}pp",
-                    if value >= 0.0 { "+" } else { "" },
-                    value * 100.0
-                )
-            })
-            .unwrap_or_else(|| "—".to_string());
-        let detail = match metric.basis {
-            CacheMetricBasis::Reported => "—".to_string(),
-            CacheMetricBasis::Estimated => l.format(
-                "estimated_detail",
-                &[
-                    ("lcp", metric.estimated_lcp_bytes.unwrap_or(0).to_string()),
-                    ("payload", metric.payload_bytes.to_string()),
-                ],
-            )?,
-        };
+        groups
+            .entry(metric.session_key.as_deref())
+            .or_default()
+            .push(metric);
+    }
+    for (session_key, metrics) in groups {
+        let label = session_key
+            .unwrap_or(l.get("no_session")?)
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;");
         writeln!(
             output,
-            "| {session} | {} | {} | {} | {} | {} | {} | {} | {} | {:.1}% | {} | {} | {} |",
-            metric.sequence,
-            table_code(&metric.request_id[..metric.request_id.len().min(12)]),
-            tokens(metric.prompt_tokens),
-            tokens(metric.cached_tokens),
-            tokens(metric.miss_tokens),
-            tokens(metric.output_tokens),
-            latency(metric.ttft_ms)?,
-            latency(metric.total_ms)?,
-            metric.hit_rate * 100.0,
-            delta,
-            match metric.basis {
-                CacheMetricBasis::Reported => l.get("basis_reported")?,
-                CacheMetricBasis::Estimated => l.get("basis_estimated")?,
-            },
-            detail
+            "<details>\n<summary>{} {} · {} {}</summary>\n",
+            l.get("session")?,
+            label,
+            metrics.len(),
+            l.get("requests")?
         )?;
+        writeln!(
+            output,
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+            l.get("session")?,
+            l.get("sequence")?,
+            l.get("request")?,
+            l.get("prompt")?,
+            l.get("cached")?,
+            l.get("miss")?,
+            l.get("output")?,
+            l.get("ttft")?,
+            l.get("total")?,
+            l.get("hit_rate")?,
+            l.get("delta")?,
+            l.get("basis")?,
+            l.get("detail")?
+        )?;
+        output.push_str("|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|\n");
+        for metric in metrics {
+            let session = match metric.session_key.as_deref() {
+                Some(session) => table_code(session),
+                None => l.get("no_session")?.to_string(),
+            };
+            let tokens = |value: Option<u32>| {
+                value
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "—".to_string())
+            };
+            let latency = |value: Option<u64>| match value {
+                Some(value) => l.format("milliseconds", &[("value", value.to_string())]),
+                None => Ok("—".to_string()),
+            };
+            let delta = metric
+                .hit_rate_delta
+                .map(|value| {
+                    format!(
+                        "{}{:.1}pp",
+                        if value >= 0.0 { "+" } else { "" },
+                        value * 100.0
+                    )
+                })
+                .unwrap_or_else(|| "—".to_string());
+            let detail = match metric.basis {
+                CacheMetricBasis::Reported => "—".to_string(),
+                CacheMetricBasis::Estimated => l.format(
+                    "estimated_detail",
+                    &[
+                        ("lcp", metric.estimated_lcp_bytes.unwrap_or(0).to_string()),
+                        ("payload", metric.payload_bytes.to_string()),
+                    ],
+                )?,
+            };
+            writeln!(
+                output,
+                "| {session} | {} | {} | {} | {} | {} | {} | {} | {} | {:.1}% | {} | {} | {} |",
+                metric.sequence,
+                format!("#{}", metric.sequence),
+                tokens(metric.prompt_tokens),
+                tokens(metric.cached_tokens),
+                tokens(metric.miss_tokens),
+                tokens(metric.output_tokens),
+                latency(metric.ttft_ms)?,
+                latency(metric.total_ms)?,
+                metric.hit_rate * 100.0,
+                delta,
+                match metric.basis {
+                    CacheMetricBasis::Reported => l.get("basis_reported")?,
+                    CacheMetricBasis::Estimated => l.get("basis_estimated")?,
+                },
+                detail
+            )?;
+        }
+        output.push_str("\n</details>\n\n");
     }
-    output.push('\n');
     Ok(())
 }

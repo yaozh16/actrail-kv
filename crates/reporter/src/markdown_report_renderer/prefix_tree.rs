@@ -34,8 +34,8 @@ pub(super) fn render(
     writeln!(output, "- {}", l.get("legend_dynamic")?)?;
     writeln!(output, "- {}", l.get("legend_defect")?)?;
     writeln!(output, "- {}", l.get("legend_support")?)?;
-    writeln!(output, "- {}\n", l.get("overview")?)?;
 
+    output.push('\n');
     if templates.len() > 1 {
         writeln!(
             output,
@@ -46,7 +46,7 @@ pub(super) fn render(
             l.get("dynamic_nodes_header")?,
             l.get("defect_nodes_header")?
         )?;
-        for (template, view) in &templates {
+        for (index, (template, view)) in templates.iter().enumerate() {
             let stable_bytes: usize = view
                 .nodes
                 .iter()
@@ -67,7 +67,7 @@ pub(super) fn render(
             writeln!(
                 output,
                 "| [{}](#{}) | {} | {} B | {} | {} |",
-                table_code(&excerpt(&template.id, 16)),
+                format!("{} {}", l.get("template_header")?, index + 1),
                 anchor,
                 template.member_request_ids.len(),
                 stable_bytes,
@@ -78,8 +78,8 @@ pub(super) fn render(
         output.push('\n');
     }
 
-    for (template, view) in templates {
-        render_template(output, template, view, l, defects_locale)?;
+    for (index, (template, view)) in templates.into_iter().enumerate() {
+        render_template(output, template, view, index + 1, l, defects_locale)?;
     }
     Ok(())
 }
@@ -88,6 +88,7 @@ fn render_template(
     output: &mut String,
     template: &RequestTemplate,
     view: &TemplatePrefixView,
+    number: usize,
     l: LocaleModule,
     defects_locale: LocaleModule,
 ) -> Result<()> {
@@ -144,11 +145,10 @@ fn render_template(
         .unwrap_or(stable_bytes);
     writeln!(
         output,
-        "### {} {}\n",
-        l.get("template_header")?,
-        heading_anchor(&template.id)
+        "<a id=\"{}\"></a>\n",
+        template_anchor(&template.id, l)?
     )?;
-    writeln!(output, "- {}: {}\n", l.get("full_id")?, code(&template.id))?;
+    writeln!(output, "### {} {}\n", l.get("template_header")?, number)?;
     writeln!(
         output,
         "- {}\n",
@@ -254,9 +254,9 @@ fn render_template(
                 node.support_ratio * 100.0
             )?;
         }
-        writeln!(output, "\n{}\n", l.get("decay_note")?)?;
     }
 
+    output.push('\n');
     writeln!(output, "#### {}\n", l.get("structure_title")?)?;
     for (index, node) in chain.iter().enumerate() {
         render_node(
@@ -340,7 +340,7 @@ fn render_node(
         member_count,
         node.support_ratio * 100.0
     )?;
-    writeln!(output, "- {}: {}\n", l.get("summary")?, code(&node.excerpt))?;
+    output.push('\n');
 
     if let Some(variants) = &node.variants {
         if !variants.is_empty() {

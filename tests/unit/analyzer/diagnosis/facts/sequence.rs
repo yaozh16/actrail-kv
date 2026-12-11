@@ -17,6 +17,11 @@ fn recognizes_only_unique_identity_permutations_as_reorder() {
 
 fn variant(identities: &[&str]) -> LocatedVariant {
     LocatedVariant {
+        prefix: actrail_kv_artifacts::PrefixEvidence {
+            sources: vec![],
+            utf8_bytes: 0,
+            content: String::new(),
+        },
         member_id: identities.join("-"),
         fingerprint: identities.join("/"),
         shape: "binding/binding".into(),

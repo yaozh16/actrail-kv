@@ -21,7 +21,6 @@ pub(crate) struct PrefixTreeView {
     pub(crate) dynamic_legend: String,
     pub(crate) defect_legend: String,
     pub(crate) support_legend: String,
-    pub(crate) overview: String,
     pub(crate) show_toc: bool,
     pub(crate) toc: Vec<TemplateSummary>,
     pub(crate) templates: Vec<TemplateView>,
@@ -30,12 +29,10 @@ pub(crate) struct PrefixTreeView {
     pub(crate) stable_bytes_header: String,
     pub(crate) dynamic_nodes_header: String,
     pub(crate) defect_nodes_header: String,
-    pub(crate) full_id_label: String,
     pub(crate) distribution_title: String,
     pub(crate) stable_region_label: String,
     pub(crate) dynamic_region_label: String,
     pub(crate) decay_title: String,
-    pub(crate) decay_note: String,
     pub(crate) structure_title: String,
     pub(crate) warning_badge: String,
     pub(crate) source_label: String,
@@ -55,7 +52,7 @@ pub(crate) struct PrefixTreeView {
 
 pub(crate) struct TemplateSummary {
     pub(crate) id: String,
-    pub(crate) short_id: String,
+    pub(crate) number: usize,
     pub(crate) members: usize,
     pub(crate) stable_bytes: String,
     pub(crate) dynamic_nodes: usize,
@@ -64,8 +61,7 @@ pub(crate) struct TemplateSummary {
 
 pub(crate) struct TemplateView {
     pub(crate) anchor: String,
-    pub(crate) short_id: String,
-    pub(crate) id: String,
+    pub(crate) number: usize,
     pub(crate) members_summary: String,
     pub(crate) stats: Vec<StatView>,
     pub(crate) stable_width: String,
@@ -139,7 +135,8 @@ pub(crate) fn build(
     let toc = if templates_with_view.len() > 1 {
         templates_with_view
             .iter()
-            .map(|(template, view)| build_summary(template, view))
+            .enumerate()
+            .map(|(index, (template, view))| build_summary(template, view, index + 1))
             .collect()
     } else {
         Vec::new()
@@ -150,24 +147,22 @@ pub(crate) fn build(
         dynamic_legend: l.get("legend_dynamic")?.to_string(),
         defect_legend: l.get("legend_defect")?.to_string(),
         support_legend: l.get("legend_support")?.to_string(),
-        overview: l.get("overview")?.to_string(),
         show_toc: templates_with_view.len() > 1,
         toc,
         templates: templates_with_view
             .into_iter()
-            .map(|(template, view)| build_template(template, view, locale))
+            .enumerate()
+            .map(|(index, (template, view))| build_template(template, view, index + 1, locale))
             .collect::<Result<Vec<_>>>()?,
         template_header: l.get("template_header")?.to_string(),
         members_header: l.get("members_header")?.to_string(),
         stable_bytes_header: l.get("stable_bytes_header")?.to_string(),
         dynamic_nodes_header: l.get("dynamic_nodes_header")?.to_string(),
         defect_nodes_header: l.get("defect_nodes_header")?.to_string(),
-        full_id_label: l.get("full_id")?.to_string(),
         distribution_title: l.get("distribution_title")?.to_string(),
         stable_region_label: l.get("stable_region")?.to_string(),
         dynamic_region_label: l.get("dynamic_region")?.to_string(),
         decay_title: l.get("decay_title")?.to_string(),
-        decay_note: l.get("decay_note")?.to_string(),
         structure_title: l.get("structure_title")?.to_string(),
         warning_badge: l.get("warning_badge")?.to_string(),
         source_label: l.get("source")?.to_string(),
@@ -186,10 +181,14 @@ pub(crate) fn build(
     }))
 }
 
-fn build_summary(template: &RequestTemplate, view: &TemplatePrefixView) -> TemplateSummary {
+fn build_summary(
+    template: &RequestTemplate,
+    view: &TemplatePrefixView,
+    number: usize,
+) -> TemplateSummary {
     TemplateSummary {
         id: template.id.clone(),
-        short_id: template.id.chars().take(16).collect(),
+        number,
         members: template.member_request_ids.len(),
         stable_bytes: format!(
             "{} B",
@@ -215,6 +214,7 @@ fn build_summary(template: &RequestTemplate, view: &TemplatePrefixView) -> Templ
 fn build_template(
     template: &RequestTemplate,
     view: &TemplatePrefixView,
+    number: usize,
     locale: LocaleSnapshot,
 ) -> Result<TemplateView> {
     let l = locale.create(namespace::REPORT_PREFIX_TREE)?;
@@ -300,8 +300,7 @@ fn build_template(
         .transpose()?;
     Ok(TemplateView {
         anchor: template.id.clone(),
-        short_id: template.id.chars().take(16).collect(),
-        id: template.id.clone(),
+        number,
         members_summary: l.format(
             "members_nodes",
             &[

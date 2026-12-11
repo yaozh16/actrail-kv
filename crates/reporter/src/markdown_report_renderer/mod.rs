@@ -1,4 +1,4 @@
-//! 本文件把统一分析结果渲染为纯 GFM Markdown 报告。
+//! 本文件把统一分析结果渲染为包含内嵌 SVG 的 Markdown 报告。
 
 use std::fmt::Write;
 
@@ -38,7 +38,6 @@ pub fn render_markdown_with_locale(
             ],
         )?
     )?;
-    writeln!(output, "> {}\n", common.get("limitations")?)?;
     if let Some(summary) = &result.prefix_reuse {
         prefix_reuse::render(&mut output, summary, &result.cache_metrics, locale)?;
     }

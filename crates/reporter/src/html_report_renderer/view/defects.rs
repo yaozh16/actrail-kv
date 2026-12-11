@@ -1,5 +1,7 @@
 //! 本文件把 Top K 和缺陷证据转换为纯展示模型。
 
+use crate::context_chart::{ContextChart, EvidencePart};
+use crate::defect_presentation::DefectTitle;
 use anyhow::Result;
 
 use actrail_kv_artifacts::{AnalysisResult, ContextDefect, DefectFactKind, MismatchPattern};
@@ -9,8 +11,6 @@ use crate::locale::{namespace, LocaleModule, LocaleSnapshot};
 
 pub(crate) struct TopKView {
     pub(crate) title: String,
-    pub(crate) intro_before: String,
-    pub(crate) intro_after: String,
     pub(crate) empty: Option<String>,
     pub(crate) rank_header: String,
     pub(crate) location_header: String,
@@ -30,6 +30,7 @@ pub(crate) struct TopKRow {
     pub(crate) score: String,
     pub(crate) advice: String,
     pub(crate) defect_id: String,
+    pub(crate) label: String,
 }
 
 pub(crate) struct DefectsView {
@@ -43,21 +44,19 @@ pub(crate) struct DefectLabels {
     pub(crate) comparison_group: String,
     pub(crate) variants_title: String,
     pub(crate) facts_title: String,
-    pub(crate) p2_title: String,
     pub(crate) insights_title: String,
-    pub(crate) missing_variant: String,
     pub(crate) location: String,
 }
 
 pub(crate) struct DefectView {
+    pub(crate) title: String,
+    pub(crate) chart: ContextChart,
     pub(crate) id: String,
     pub(crate) comparison: ComparisonView,
     pub(crate) extras: Vec<ComparisonExtra>,
     pub(crate) p1_summary: String,
     pub(crate) variants: Vec<VariantView>,
     pub(crate) facts: Vec<FactView>,
-    pub(crate) p2_excerpt: String,
-    pub(crate) p2_rows: Vec<MetricRow>,
     pub(crate) insights: Vec<InsightView>,
 }
 
@@ -79,17 +78,12 @@ pub(crate) struct VariantView {
     pub(crate) request_id: String,
     pub(crate) bytes: String,
     pub(crate) locations: Vec<String>,
-    pub(crate) excerpt: Option<String>,
+    pub(crate) parts: Vec<EvidencePart>,
 }
 
 pub(crate) struct FactView {
     pub(crate) label: String,
     pub(crate) detail: Option<String>,
-}
-
-pub(crate) struct MetricRow {
-    pub(crate) label: String,
-    pub(crate) value: String,
 }
 
 pub(crate) struct InsightView {
@@ -100,11 +94,6 @@ pub(crate) struct InsightView {
 pub(crate) fn build_top_k(result: &AnalysisResult, locale: LocaleSnapshot) -> Result<TopKView> {
     let l = locale.create(namespace::REPORT_TOP_K)?;
     let common = locale.create(namespace::REPORT_COMMON)?;
-    let intro = l.get("intro")?;
-    let (intro_before, intro_after) = intro
-        .split_once("`top_k[]`")
-        .map(|(before, after)| (before.to_string(), after.to_string()))
-        .unwrap_or_else(|| (intro.to_string(), String::new()));
     let defects = result
         .defects
         .iter()
@@ -127,12 +116,11 @@ pub(crate) fn build_top_k(result: &AnalysisResult, locale: LocaleSnapshot) -> Re
                 .map(|insight| insight.summary.clone())
                 .unwrap_or_else(|| "—".to_string()),
             defect_id: defect.id.clone(),
+            label: DefectTitle::build(defect, locale.create(namespace::REPORT_DEFECTS)?)?,
         });
     }
     Ok(TopKView {
         title: l.get("section_title")?.to_string(),
-        intro_before,
-        intro_after,
         empty: result
             .top_k
             .is_empty()
@@ -167,9 +155,7 @@ pub(crate) fn build_defects(
             comparison_group: l.get("comparison_group")?.to_string(),
             variants_title: l.get("variants_title")?.to_string(),
             facts_title: l.get("facts_title")?.to_string(),
-            p2_title: l.get("p2_title")?.to_string(),
             insights_title: l.get("insights_title")?.to_string(),
-            missing_variant: l.get("missing_variant")?.to_string(),
             location: l.get("location")?.to_string(),
         },
         items,
@@ -200,7 +186,8 @@ fn build_defect(defect: &ContextDefect, l: LocaleModule) -> Result<DefectView> {
         .mismatch
         .variants
         .iter()
-        .map(|variant| {
+        .enumerate()
+        .map(|(index, variant)| {
             let evidence = &variant.representative;
             Ok(VariantView {
                 request_count: l.format(
@@ -208,14 +195,17 @@ fn build_defect(defect: &ContextDefect, l: LocaleModule) -> Result<DefectView> {
                     &[("count", variant.member_request_ids.len().to_string())],
                 )?,
                 representative_label: l.get("representative")?.to_string(),
-                request_id: evidence.request_id.clone(),
+                request_id: format!("#{}", index + 1),
                 bytes: l.format("bytes", &[("bytes", evidence.utf8_bytes.to_string())])?,
                 locations: evidence
                     .sources
                     .iter()
                     .map(|source| source.json_path.clone())
                     .collect(),
-                excerpt: evidence.excerpt.clone(),
+                parts: EvidencePart::split(
+                    evidence.excerpt.as_deref().unwrap_or(""),
+                    &evidence.sources,
+                ),
             })
         })
         .collect::<Result<Vec<_>>>()?;
@@ -230,33 +220,9 @@ fn build_defect(defect: &ContextDefect, l: LocaleModule) -> Result<DefectView> {
             })
         })
         .collect::<Result<Vec<_>>>()?;
-    let p2_rows = vec![
-        MetricRow {
-            label: l.get("actual_prefix")?.to_string(),
-            value: format!("{} bytes", defect.actual_prefix_bytes),
-        },
-        MetricRow {
-            label: l.get("potential_prefix")?.to_string(),
-            value: format!("{} bytes", defect.potential_prefix_bytes),
-        },
-        MetricRow {
-            label: l.get("blocked_bytes")?.to_string(),
-            value: format!("{} bytes", defect.blocked_stable_bytes),
-        },
-        MetricRow {
-            label: l.get("comparable_requests")?.to_string(),
-            value: defect.comparable_count.to_string(),
-        },
-        MetricRow {
-            label: l.get("affected_requests")?.to_string(),
-            value: defect.affected_count.to_string(),
-        },
-        MetricRow {
-            label: l.get("confidence")?.to_string(),
-            value: format!("{:.3}", defect.confidence),
-        },
-    ];
     Ok(DefectView {
+        title: DefectTitle::build(defect, l)?,
+        chart: ContextChart::build(defect, l)?,
         id: defect.id.clone(),
         comparison: ComparisonView {
             time_window: defect.comparison_group.time_window_key.clone(),
@@ -279,8 +245,6 @@ fn build_defect(defect: &ContextDefect, l: LocaleModule) -> Result<DefectView> {
         )?,
         variants,
         facts,
-        p2_excerpt: defect.recovered_stable.excerpt.clone(),
-        p2_rows,
         insights: defect
             .insights
             .iter()

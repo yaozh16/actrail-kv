@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use actrail_kv_artifacts::{RecoveredStable, SourceLocation, VariantEvidence};
+use actrail_kv_artifacts::{PrefixEvidence, RecoveredStable, SourceLocation, VariantEvidence};
 
 use crate::diagnosis::identity;
 use crate::discovery::template::{
@@ -34,6 +34,7 @@ pub(in crate::diagnosis) struct LocatedVariant {
     pub text: String,
     pub has_gap_or_unmatched: bool,
     pub actual_prefix_bytes: usize,
+    pub prefix: PrefixEvidence,
 }
 
 pub(super) fn build_variant(
@@ -106,7 +107,9 @@ pub(super) fn build_variant(
             CoordinateBindingState::Gap => None,
         })
         .sum();
+    let prefix = super::prefix::extract(member, map, end, &parts);
     LocatedVariant {
+        prefix,
         member_id: member.request_id.clone(),
         fingerprint,
         shape,
@@ -139,6 +142,7 @@ pub(super) fn episode_variant(
         fingerprint,
         member_request_ids: members.iter().map(|item| item.member_id.clone()).collect(),
         representative: VariantEvidence {
+            prefix: Some(representative.prefix.clone()),
             request_id: representative.member_id.clone(),
             sources,
             utf8_bytes: representative
@@ -179,7 +183,8 @@ pub(super) fn recovered_evidence(
         sources,
         utf8_bytes: recovery.supporter_bytes[member_id],
         support_count: recovery.supporter_bytes.len(),
-        excerpt: excerpt.chars().take(160).collect(),
+        // 保留完整恢复段，报告可折叠中间内容而不丢失真实结尾。
+        excerpt,
     }
 }
 

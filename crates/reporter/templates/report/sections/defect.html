@@ -1,11 +1,12 @@
 <section class="defect" id="defect-{{ defect.id }}">
-  <h3>{{ defect.id }}</h3>
+  <h3>{{ defect.title }}</h3>
   <p class="muted"><a href="#top-k">{{ report.defects.labels.back_to_top_k }}</a></p>
   <p><strong>{{ report.defects.labels.comparison_group }}</strong><code>window={{ defect.comparison.time_window }} endpoint={{ defect.comparison.endpoint }} model={{ defect.comparison.model }} schema={{ defect.comparison.schema }}</code></p>
   {% for extra in defect.extras %}
     <p><strong>{{ extra.label }}:</strong> <code>{{ extra.value }}</code></p>
   {% endfor %}
   <p class="sequence">{{ defect.p1_summary }}</p>
+  {% include "report/sections/defects/chart.html" %}
   <h4>{{ report.defects.labels.variants_title }}</h4>
   {% for variant in defect.variants %}
     <div class="variant">
@@ -16,12 +17,9 @@
           <code>{{ location }}</code>{% if !loop.last %}, {% endif %}
         {% endfor %}
       {% endif %}
-      {% match variant.excerpt %}
-        {% when Some with (excerpt) %}
-          <br><code>{{ excerpt }}</code>
-        {% when None %}
-          <br><em>{{ report.defects.labels.missing_variant }}</em>
-      {% endmatch %}
+      {% for part in variant.parts %}
+        <div>{% if !part.role.is_empty() %}<span class="context-role" style="background:{{ part.color }}">{{ part.role }}</span>{% endif %}{% if !part.content.is_empty() %}<br><code>{{ part.content }}</code>{% endif %}</div>
+      {% endfor %}
     </div>
   {% endfor %}
   {% if !defect.facts.is_empty() %}
@@ -32,15 +30,6 @@
       {% endfor %}
     </ul>
   {% endif %}
-  <h4>{{ report.defects.labels.p2_title }}</h4>
-  <p><code>{{ defect.p2_excerpt }}</code></p>
-  <table class="pt-table">
-    <tbody>
-      {% for row in defect.p2_rows %}
-        <tr><th>{{ row.label }}</th><td>{{ row.value }}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
   {% if !defect.insights.is_empty() %}
     <h4>{{ report.defects.labels.insights_title }}</h4>
     <ul>

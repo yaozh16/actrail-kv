@@ -1,0 +1,4981 @@
+{
+  "run": {
+    "schema_version": "0.1.1",
+    "input_records": 35,
+    "analyzed_records": 35,
+    "skipped_records": [],
+    "options": {
+      "top_k": 20,
+      "corpus": {
+        "max_record_bytes": 8388608,
+        "max_records": 1000000
+      },
+      "projection": {
+        "max_units": 512,
+        "max_text_unit_bytes": 1048576,
+        "comparison_window_seconds": 3600
+      },
+      "candidate": {
+        "compatibility_threshold": 0.68,
+        "max_dynamic_coverage_ratio": 0.35,
+        "min_members": 3,
+        "max_candidates_per_request": 128
+      },
+      "stability": {
+        "min_stable_support": 3,
+        "stable_support_ratio": 0.8,
+        "min_anchor_bytes": 24
+      },
+      "template": {
+        "max_alignment_cells": 2000000,
+        "max_total_alignment_cells": 64000000
+      },
+      "diagnosis": {
+        "fixed_variant_max": 3,
+        "min_blocked_bytes": 64
+      },
+      "prefix_view": {
+        "max_nodes": 5000,
+        "excerpt_bytes": 96
+      }
+    },
+    "limitations": [
+      "结构代理：未使用 tokenizer、模型内部 chat template 或真实 KV 命中数据"
+    ]
+  },
+  "templates": [
+    {
+      "id": "602b2fb3aff610f1833db3378950e9105ba46420e521ae2abf7d4fd87f01953f",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "release-long-context",
+        "kv_namespace": "synthetic-demo"
+      },
+      "member_request_ids": [
+        "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+        "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+        "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+        "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+      ],
+      "medoid_request_id": "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+      "cohesion": 1.0,
+      "stable_spans": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 0,
+            "byte_end": 734,
+            "role": "system"
+          },
+          "utf8_bytes": 734,
+          "support_count": 4,
+          "excerpt": "你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上限和超时设置。\n发布前检查告警基线，确认错误率和延迟没有异常波动。\n流量按小比例逐步切换，每一步记录观察时间和验收结果。\n配置变"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 740,
+            "byte_end": 1392,
+            "role": "system"
+          },
+          "utf8_bytes": 652,
+          "support_count": 4,
+          "excerpt": "\n发布操作手册：\n第一步：检查构建产物、版本号与审批记录是否一致。\n第二步：确认备份完成，并在隔离环境验证恢复步骤。\n第三步：选择一台实例部署，执行登录、下单和退款检查。\n第四步：观察日志中的错误类型，核对新旧版本指标差异。\n第五步：逐批扩大流量，每批完成后确认业务指标正常。\n第六步：若错误率超出阈值，暂停扩容并执行预"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "user"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 48,
+            "role": "user"
+          },
+          "utf8_bytes": 48,
+          "support_count": 4,
+          "excerpt": "请审核订单服务的连接池配置变更。"
+        }
+      ],
+      "slots": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 734,
+            "byte_end": 740,
+            "role": "system"
+          },
+          "member_count": 4,
+          "distinct_variant_count": 4,
+          "confidence": 1.0
+        }
+      ],
+      "prefix_view": {
+        "node_count": 8,
+        "truncated": false,
+        "nodes": [
+          {
+            "id": "seq-0",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 0,
+              "byte_start": 0,
+              "byte_end": 14
+            },
+            "utf8_bytes": 14,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:start",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "messages:start",
+            "sequence_child": "seq-1"
+          },
+          {
+            "id": "seq-1",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 1,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-2"
+          },
+          {
+            "id": "seq-2",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 0,
+              "byte_end": 734,
+              "role": "system"
+            },
+            "utf8_bytes": 734,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上限和超时设置。\n发布前检查告警基线，确认错误率和延迟没有异常波动。\n流量按小比例逐步切换，每一步记录观察时间和验收结果。\n配置变更须明确默认值、覆盖范围以及配置生效方式。\n所有操作记录保留执行人、时间和关联工单，便于复盘。\n审核结论应区分已验证事项和待处理事项，并指明负责人。\n团队规则结束。\n本次审核日期：2026",
+            "sequence_child": "seq-3"
+          },
+          {
+            "id": "seq-3",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 734,
+              "byte_end": 740,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "-11-19",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "sequence_child": "seq-4",
+            "variants": [
+              {
+                "excerpt": "-11-19",
+                "count": 1,
+                "count_known": true
+              },
+              {
+                "excerpt": "-12-01",
+                "count": 1,
+                "count_known": true
+              },
+              {
+                "excerpt": "-09-23",
+                "count": 1,
+                "count_known": true
+              },
+              {
+                "excerpt": "-10-08",
+                "count": 1,
+                "count_known": true
+              }
+            ],
+            "defect_ids": [
+              "defect-bdaacbcedef116ed4513913c"
+            ]
+          },
+          {
+            "id": "seq-4",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 740,
+              "byte_end": 1392,
+              "role": "system"
+            },
+            "utf8_bytes": 652,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "\n发布操作手册：\n第一步：检查构建产物、版本号与审批记录是否一致。\n第二步：确认备份完成，并在隔离环境验证恢复步骤。\n第三步：选择一台实例部署，执行登录、下单和退款检查。\n第四步：观察日志中的",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "\n发布操作手册：\n第一步：检查构建产物、版本号与审批记录是否一致。\n第二步：确认备份完成，并在隔离环境验证恢复步骤。\n第三步：选择一台实例部署，执行登录、下单和退款检查。\n第四步：观察日志中的错误类型，核对新旧版本指标差异。\n第五步：逐批扩大流量，每批完成后确认业务指标正常。\n第六步：若错误率超出阈值，暂停扩容并执行预定回滚。\n第七步：记录最终版本、部署范围和遗留问题处理计划。\n第八步：通知值班人员接手观察，并归档本次发布记录。\n操作手册结束。",
+            "sequence_child": "seq-5"
+          },
+          {
+            "id": "seq-5",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].role",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 3,
+              "byte_start": 0,
+              "byte_end": 4,
+              "role": "user"
+            },
+            "utf8_bytes": 4,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "user",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "user",
+            "sequence_child": "seq-6"
+          },
+          {
+            "id": "seq-6",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].content",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 4,
+              "byte_start": 0,
+              "byte_end": 48,
+              "role": "user"
+            },
+            "utf8_bytes": 48,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "请审核订单服务的连接池配置变更。",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "请审核订单服务的连接池配置变更。",
+            "sequence_child": "seq-7"
+          },
+          {
+            "id": "seq-7",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 5,
+              "byte_start": 0,
+              "byte_end": 12
+            },
+            "utf8_bytes": 12,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:end",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "content_sample": "messages:end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "715cbd446a860de9b455e405a7e7315a62ed8ee04d0a058d84dad4b1a9803346",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "coding-time",
+        "kv_namespace": "synthetic-demo"
+      },
+      "member_request_ids": [
+        "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+        "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+        "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+        "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+      ],
+      "medoid_request_id": "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+      "cohesion": 0.9786551339285714,
+      "stable_spans": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 0,
+            "byte_end": 84,
+            "role": "system"
+          },
+          "utf8_bytes": 84,
+          "support_count": 4,
+          "excerpt": "你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 95,
+            "byte_end": 450,
+            "role": "system"
+          },
+          "utf8_bytes": 355,
+          "support_count": 4,
+          "excerpt": "。\n先阅读仓库入口、接口契约与现有测试，再定位问题涉及的模块。保持公开接口兼容，复用项目已有组件，避免引入无关依赖。修改后运行对应的功能测试，解释行为变化以及尚未验证的边界。交付说明必须列出修改位置、验证结果与回滚方式，不得编造执行结果。"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "user"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 39,
+            "role": "user"
+          },
+          "utf8_bytes": 39,
+          "support_count": 4,
+          "excerpt": "请检查当前模块的错误处理。"
+        }
+      ],
+      "slots": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 84,
+            "byte_end": 95,
+            "role": "system"
+          },
+          "member_count": 4,
+          "distinct_variant_count": 4,
+          "confidence": 0.9786551339285714
+        }
+      ],
+      "prefix_view": {
+        "node_count": 8,
+        "truncated": false,
+        "nodes": [
+          {
+            "id": "seq-0",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 0,
+              "byte_start": 0,
+              "byte_end": 14
+            },
+            "utf8_bytes": 14,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:start",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "messages:start",
+            "sequence_child": "seq-1"
+          },
+          {
+            "id": "seq-1",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 1,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-2"
+          },
+          {
+            "id": "seq-2",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 0,
+              "byte_end": 84,
+              "role": "system"
+            },
+            "utf8_bytes": 84,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-",
+            "sequence_child": "seq-3"
+          },
+          {
+            "id": "seq-3",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 84,
+              "byte_end": 95,
+              "role": "system"
+            },
+            "utf8_bytes": 11,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "11-29 10:12",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "sequence_child": "seq-4",
+            "variants": [
+              {
+                "excerpt": "11-30 18:26",
+                "count": 1,
+                "count_known": true
+              },
+              {
+                "excerpt": "11-29 10:12",
+                "count": 1,
+                "count_known": true
+              },
+              {
+                "excerpt": "11-27 16:05",
+                "count": 1,
+                "count_known": true
+              },
+              {
+                "excerpt": "12-01 08:41",
+                "count": 1,
+                "count_known": true
+              }
+            ],
+            "defect_ids": [
+              "defect-811e48fb99579b1cbd554e2f"
+            ]
+          },
+          {
+            "id": "seq-4",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 95,
+              "byte_end": 450,
+              "role": "system"
+            },
+            "utf8_bytes": 355,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "。\n先阅读仓库入口、接口契约与现有测试，再定位问题涉及的模块。保持公开接口兼容，复用项目已有组件，避免引入无关依赖。修改后运行对应的功能测试，解释行为变化以及尚未验证的边界。交付说明必须列出修",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "。\n先阅读仓库入口、接口契约与现有测试，再定位问题涉及的模块。保持公开接口兼容，复用项目已有组件，避免引入无关依赖。修改后运行对应的功能测试，解释行为变化以及尚未验证的边界。交付说明必须列出修改位置、验证结果与回滚方式，不得编造执行结果。",
+            "sequence_child": "seq-5"
+          },
+          {
+            "id": "seq-5",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].role",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 3,
+              "byte_start": 0,
+              "byte_end": 4,
+              "role": "user"
+            },
+            "utf8_bytes": 4,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "user",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "user",
+            "sequence_child": "seq-6"
+          },
+          {
+            "id": "seq-6",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].content",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 4,
+              "byte_start": 0,
+              "byte_end": 39,
+              "role": "user"
+            },
+            "utf8_bytes": 39,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "请检查当前模块的错误处理。",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "请检查当前模块的错误处理。",
+            "sequence_child": "seq-7"
+          },
+          {
+            "id": "seq-7",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 5,
+              "byte_start": 0,
+              "byte_end": 12
+            },
+            "utf8_bytes": 12,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:end",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "content_sample": "messages:end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "819b1e7f1a698e96c15ff168d1c3d05fa5361fc410d050476c04333bd2a970da",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "support-policy",
+        "kv_namespace": "synthetic-demo"
+      },
+      "member_request_ids": [
+        "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+        "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+        "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+        "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+      ],
+      "medoid_request_id": "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+      "cohesion": 0.9891315739329269,
+      "stable_spans": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 0,
+            "byte_end": 43,
+            "role": "system"
+          },
+          "utf8_bytes": 43,
+          "support_count": 4,
+          "excerpt": "你是订单客服助手。\n退货规则："
+        },
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 46,
+            "byte_end": 335,
+            "role": "system"
+          },
+          "utf8_bytes": 289,
+          "support_count": 4,
+          "excerpt": "天内支持退货。\n先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "user"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 36,
+            "role": "user"
+          },
+          "utf8_bytes": 36,
+          "support_count": 4,
+          "excerpt": "这笔订单应如何申请退货？"
+        }
+      ],
+      "slots": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 43,
+            "byte_end": 46,
+            "role": "system"
+          },
+          "member_count": 4,
+          "distinct_variant_count": 2,
+          "confidence": 0.9891315739329269
+        }
+      ],
+      "prefix_view": {
+        "node_count": 8,
+        "truncated": false,
+        "nodes": [
+          {
+            "id": "seq-0",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 0,
+              "byte_start": 0,
+              "byte_end": 14
+            },
+            "utf8_bytes": 14,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:start",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "messages:start",
+            "sequence_child": "seq-1"
+          },
+          {
+            "id": "seq-1",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 1,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-2"
+          },
+          {
+            "id": "seq-2",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 0,
+              "byte_end": 43,
+              "role": "system"
+            },
+            "utf8_bytes": 43,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "你是订单客服助手。\n退货规则：",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "你是订单客服助手。\n退货规则：",
+            "sequence_child": "seq-3"
+          },
+          {
+            "id": "seq-3",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 43,
+              "byte_end": 46,
+              "role": "system"
+            },
+            "utf8_bytes": 3,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "七",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "sequence_child": "seq-4",
+            "variants": [
+              {
+                "excerpt": "十五",
+                "count": 0,
+                "count_known": true
+              },
+              {
+                "excerpt": "七",
+                "count": 2,
+                "count_known": true
+              }
+            ],
+            "defect_ids": [
+              "defect-3e38ec50184178a3e814dfc3"
+            ]
+          },
+          {
+            "id": "seq-4",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 46,
+              "byte_end": 335,
+              "role": "system"
+            },
+            "utf8_bytes": 289,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "天内支持退货。\n先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "天内支持退货。\n先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。",
+            "sequence_child": "seq-5"
+          },
+          {
+            "id": "seq-5",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].role",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 3,
+              "byte_start": 0,
+              "byte_end": 4,
+              "role": "user"
+            },
+            "utf8_bytes": 4,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "user",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "user",
+            "sequence_child": "seq-6"
+          },
+          {
+            "id": "seq-6",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].content",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 4,
+              "byte_start": 0,
+              "byte_end": 36,
+              "role": "user"
+            },
+            "utf8_bytes": 36,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "这笔订单应如何申请退货？",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "这笔订单应如何申请退货？",
+            "sequence_child": "seq-7"
+          },
+          {
+            "id": "seq-7",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 5,
+              "byte_start": 0,
+              "byte_end": 12
+            },
+            "utf8_bytes": 12,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:end",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "content_sample": "messages:end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a306e9442b5bf237a74498ea39dc1a0cf54438a7fd49cdcb225aa60711c496e4",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "account-context",
+        "kv_namespace": "synthetic-demo"
+      },
+      "member_request_ids": [
+        "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+        "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+        "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+        "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+      ],
+      "medoid_request_id": "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+      "cohesion": 0.9806784935110243,
+      "stable_spans": [
+        {
+          "source": {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 267,
+            "role": "system"
+          },
+          "utf8_bytes": 267,
+          "support_count": 4,
+          "excerpt": "先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[2].content",
+            "logical_scope": [
+              "user"
+            ],
+            "unit_index": 6,
+            "byte_start": 0,
+            "byte_end": 36,
+            "role": "user"
+          },
+          "utf8_bytes": 36,
+          "support_count": 4,
+          "excerpt": "说明当前账户的服务范围。"
+        }
+      ],
+      "slots": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 0,
+            "byte_end": 42,
+            "role": "system"
+          },
+          "member_count": 4,
+          "distinct_variant_count": 4,
+          "confidence": 0.9806784935110243
+        }
+      ],
+      "prefix_view": {
+        "node_count": 8,
+        "truncated": false,
+        "nodes": [
+          {
+            "id": "seq-0",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 0,
+              "byte_start": 0,
+              "byte_end": 14
+            },
+            "utf8_bytes": 14,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:start",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "messages:start",
+            "sequence_child": "seq-1"
+          },
+          {
+            "id": "seq-1",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 1,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-2"
+          },
+          {
+            "id": "seq-2",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 0,
+              "byte_end": 42,
+              "role": "system"
+            },
+            "utf8_bytes": 42,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "{ \"tier\": \"enterprise\", \"region\": \"east\" }",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "sequence_child": "seq-3",
+            "variants": [
+              {
+                "excerpt": "{\"tier\":\"enterprise\",\"region\":\"east\"}",
+                "count": 0,
+                "count_known": false
+              },
+              {
+                "excerpt": "{ \"tier\": \"enterprise\", \"region\": \"east\" }",
+                "count": 1,
+                "count_known": false
+              },
+              {
+                "excerpt": "{\n  \"region\": \"east\", \"tier\": \"enterprise\"\n}",
+                "count": 0,
+                "count_known": false
+              },
+              {
+                "excerpt": "{\"region\":\"east\",\"tier\":\"enterprise\"}",
+                "count": 0,
+                "count_known": false
+              }
+            ],
+            "defect_ids": [
+              "defect-4943324756b0dee1af960586"
+            ]
+          },
+          {
+            "id": "seq-3",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 3,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-4"
+          },
+          {
+            "id": "seq-4",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 4,
+              "byte_start": 0,
+              "byte_end": 267,
+              "role": "system"
+            },
+            "utf8_bytes": 267,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。",
+            "sequence_child": "seq-5"
+          },
+          {
+            "id": "seq-5",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[2].role",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 5,
+              "byte_start": 0,
+              "byte_end": 4,
+              "role": "user"
+            },
+            "utf8_bytes": 4,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "user",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "user",
+            "sequence_child": "seq-6"
+          },
+          {
+            "id": "seq-6",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[2].content",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 6,
+              "byte_start": 0,
+              "byte_end": 36,
+              "role": "user"
+            },
+            "utf8_bytes": 36,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "说明当前账户的服务范围。",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "说明当前账户的服务范围。",
+            "sequence_child": "seq-7"
+          },
+          {
+            "id": "seq-7",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 7,
+              "byte_start": 0,
+              "byte_end": 12
+            },
+            "utf8_bytes": 12,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:end",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "content_sample": "messages:end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bd12a6fcbefd4b114448f0e892e0eab34e48439588ab64d9a59b16b6443fe296",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "tool-router",
+        "kv_namespace": "synthetic-demo"
+      },
+      "member_request_ids": [
+        "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+        "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+        "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+        "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+      ],
+      "medoid_request_id": "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+      "cohesion": 1.0,
+      "stable_spans": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 6,
+            "byte_start": 0,
+            "byte_end": 348,
+            "role": "system"
+          },
+          "utf8_bytes": 348,
+          "support_count": 4,
+          "excerpt": "回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认事项排列，保留原文中的版本号与适用条件。"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "user"
+            ],
+            "unit_index": 8,
+            "byte_start": 0,
+            "byte_end": 45,
+            "role": "user"
+          },
+          "utf8_bytes": 45,
+          "support_count": 4,
+          "excerpt": "查询发布审批工单及其关联文档。"
+        }
+      ],
+      "slots": [
+        {
+          "source": {
+            "json_path": "$.tools[0]",
+            "unit_index": 1,
+            "byte_start": 0,
+            "byte_end": 234
+          },
+          "member_count": 4,
+          "distinct_variant_count": 2,
+          "confidence": 1.0
+        },
+        {
+          "source": {
+            "json_path": "$.tools[1]",
+            "unit_index": 2,
+            "byte_start": 0,
+            "byte_end": 237
+          },
+          "member_count": 4,
+          "distinct_variant_count": 2,
+          "confidence": 1.0
+        }
+      ],
+      "prefix_view": {
+        "node_count": 10,
+        "truncated": false,
+        "nodes": [
+          {
+            "id": "seq-0",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.tools",
+              "unit_index": 0,
+              "byte_start": 0,
+              "byte_end": 11
+            },
+            "utf8_bytes": 11,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "tools:start",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "tools:start",
+            "sequence_child": "seq-1"
+          },
+          {
+            "id": "seq-1",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.tools[0]",
+              "unit_index": 1,
+              "byte_start": 0,
+              "byte_end": 234
+            },
+            "utf8_bytes": 234,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"name\":\"lookup_ticket\",\"parameters\":",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "sequence_child": "seq-2",
+            "variants": [
+              {
+                "excerpt": "{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"name\":\"lookup_ticket\",\"parameters\":",
+                "count": 2,
+                "count_known": true
+              },
+              {
+                "excerpt": "{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"name\":\"search_documents\",\"parameter",
+                "count": 0,
+                "count_known": true
+              }
+            ],
+            "defect_ids": [
+              "defect-3b54ae102998810e37c34444"
+            ]
+          },
+          {
+            "id": "seq-2",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.tools[1]",
+              "unit_index": 2,
+              "byte_start": 0,
+              "byte_end": 237
+            },
+            "utf8_bytes": 237,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"name\":\"search_documents\",\"parameter",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "sequence_child": "seq-3",
+            "variants": [
+              {
+                "excerpt": "{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"name\":\"search_documents\",\"parameter",
+                "count": 2,
+                "count_known": false
+              },
+              {
+                "excerpt": "{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"name\":\"lookup_ticket\",\"parameters\":",
+                "count": 0,
+                "count_known": false
+              }
+            ],
+            "defect_ids": [
+              "defect-3b54ae102998810e37c34444"
+            ]
+          },
+          {
+            "id": "seq-3",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.tools",
+              "unit_index": 3,
+              "byte_start": 0,
+              "byte_end": 9
+            },
+            "utf8_bytes": 9,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "tools:end",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "tools:end",
+            "sequence_child": "seq-4"
+          },
+          {
+            "id": "seq-4",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 4,
+              "byte_start": 0,
+              "byte_end": 14
+            },
+            "utf8_bytes": 14,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:start",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "messages:start",
+            "sequence_child": "seq-5"
+          },
+          {
+            "id": "seq-5",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 5,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-6"
+          },
+          {
+            "id": "seq-6",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 6,
+              "byte_start": 0,
+              "byte_end": 348,
+              "role": "system"
+            },
+            "utf8_bytes": 348,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认事项排列，保留原文中的版本号与适用条件。",
+            "sequence_child": "seq-7"
+          },
+          {
+            "id": "seq-7",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].role",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 7,
+              "byte_start": 0,
+              "byte_end": 4,
+              "role": "user"
+            },
+            "utf8_bytes": 4,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "user",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "user",
+            "sequence_child": "seq-8"
+          },
+          {
+            "id": "seq-8",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[1].content",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 8,
+              "byte_start": 0,
+              "byte_end": 45,
+              "role": "user"
+            },
+            "utf8_bytes": 45,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "查询发布审批工单及其关联文档。",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "查询发布审批工单及其关联文档。",
+            "sequence_child": "seq-9"
+          },
+          {
+            "id": "seq-9",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 9,
+              "byte_start": 0,
+              "byte_end": 12
+            },
+            "utf8_bytes": 12,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:end",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "content_sample": "messages:end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fbda55dc615c9db9f10543451bb5779746072390adc228df39cd7fa9a72f4611",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "user-memory",
+        "kv_namespace": "synthetic-demo"
+      },
+      "member_request_ids": [
+        "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+        "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+        "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+        "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+      ],
+      "medoid_request_id": "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+      "cohesion": 0.9247512100536732,
+      "stable_spans": [
+        {
+          "source": {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 0,
+            "byte_end": 69,
+            "role": "system"
+          },
+          "utf8_bytes": 69,
+          "support_count": 4,
+          "excerpt": "你是团队研发助手，协助维护订单服务与发布流程。"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[2].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 6,
+            "byte_start": 0,
+            "byte_end": 348,
+            "role": "system"
+          },
+          "utf8_bytes": 348,
+          "support_count": 4,
+          "excerpt": "回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认事项排列，保留原文中的版本号与适用条件。"
+        },
+        {
+          "source": {
+            "json_path": "$.messages[3].content",
+            "logical_scope": [
+              "user"
+            ],
+            "unit_index": 8,
+            "byte_start": 0,
+            "byte_end": 36,
+            "role": "user"
+          },
+          "utf8_bytes": 36,
+          "support_count": 4,
+          "excerpt": "介绍生产发布的注意事项。"
+        }
+      ],
+      "slots": [
+        {
+          "source": {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "system"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 77,
+            "role": "system"
+          },
+          "member_count": 3,
+          "distinct_variant_count": 3,
+          "confidence": 0.9247512100536732
+        }
+      ],
+      "prefix_view": {
+        "node_count": 10,
+        "truncated": false,
+        "nodes": [
+          {
+            "id": "seq-0",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 0,
+              "byte_start": 0,
+              "byte_end": 14
+            },
+            "utf8_bytes": 14,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:start",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "messages:start",
+            "sequence_child": "seq-1"
+          },
+          {
+            "id": "seq-1",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 1,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-2"
+          },
+          {
+            "id": "seq-2",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[0].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 2,
+              "byte_start": 0,
+              "byte_end": 69,
+              "role": "system"
+            },
+            "utf8_bytes": 69,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "你是团队研发助手，协助维护订单服务与发布流程。",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "你是团队研发助手，协助维护订单服务与发布流程。",
+            "sequence_child": "seq-3"
+          },
+          {
+            "id": "seq-3",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.messages[1].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 3,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 3,
+            "support_ratio": 0.75,
+            "excerpt": "system",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0"
+            ],
+            "sequence_child": "seq-4",
+            "defect_ids": [
+              "defect-cf6303933ddedcf2d14d875a"
+            ]
+          },
+          {
+            "id": "seq-4",
+            "kind": "dynamic",
+            "source": {
+              "json_path": "$.messages[1].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 4,
+              "byte_start": 0,
+              "byte_end": 77,
+              "role": "system"
+            },
+            "utf8_bytes": 77,
+            "support_count": 3,
+            "support_ratio": 0.75,
+            "excerpt": "<memory>用户记忆：偏好先给结论，再列出操作步骤。</memory>",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0"
+            ],
+            "sequence_child": "seq-5",
+            "variants": [
+              {
+                "excerpt": "<memory>用户记忆：维护订单服务，发布前需要值班负责人审批。</memory>",
+                "count": 0,
+                "count_known": false
+              },
+              {
+                "excerpt": "<memory>用户记忆：偏好先给结论，再列出操作步骤。</memory>",
+                "count": 1,
+                "count_known": false
+              },
+              {
+                "excerpt": "<memory>用户记忆：工作区使用中文文档，示例命令使用 Bash。</memory>",
+                "count": 0,
+                "count_known": false
+              },
+              {
+                "excerpt": "（此位置缺失/无此内容）",
+                "count": 1,
+                "count_known": true
+              }
+            ],
+            "defect_ids": [
+              "defect-cf6303933ddedcf2d14d875a"
+            ]
+          },
+          {
+            "id": "seq-5",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[2].role",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 5,
+              "byte_start": 0,
+              "byte_end": 6,
+              "role": "system"
+            },
+            "utf8_bytes": 6,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "system",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "system",
+            "sequence_child": "seq-6"
+          },
+          {
+            "id": "seq-6",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[2].content",
+              "logical_scope": [
+                "system"
+              ],
+              "unit_index": 6,
+              "byte_start": 0,
+              "byte_end": 348,
+              "role": "system"
+            },
+            "utf8_bytes": 348,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认事项排列，保留原文中的版本号与适用条件。",
+            "sequence_child": "seq-7"
+          },
+          {
+            "id": "seq-7",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[3].role",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 7,
+              "byte_start": 0,
+              "byte_end": 4,
+              "role": "user"
+            },
+            "utf8_bytes": 4,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "user",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "user",
+            "sequence_child": "seq-8"
+          },
+          {
+            "id": "seq-8",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages[3].content",
+              "logical_scope": [
+                "user"
+              ],
+              "unit_index": 8,
+              "byte_start": 0,
+              "byte_end": 36,
+              "role": "user"
+            },
+            "utf8_bytes": 36,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "介绍生产发布的注意事项。",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "介绍生产发布的注意事项。",
+            "sequence_child": "seq-9"
+          },
+          {
+            "id": "seq-9",
+            "kind": "stable",
+            "source": {
+              "json_path": "$.messages",
+              "unit_index": 9,
+              "byte_start": 0,
+              "byte_end": 12
+            },
+            "utf8_bytes": 12,
+            "support_count": 4,
+            "support_ratio": 1.0,
+            "excerpt": "messages:end",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "content_sample": "messages:end"
+          }
+        ]
+      }
+    }
+  ],
+  "defects": [
+    {
+      "id": "defect-bdaacbcedef116ed4513913c",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "release-long-context",
+        "kv_namespace": "synthetic-demo"
+      },
+      "template_id": "602b2fb3aff610f1833db3378950e9105ba46420e521ae2abf7d4fd87f01953f",
+      "mismatch": {
+        "pattern": "value_mismatch",
+        "variants": [
+          {
+            "fingerprint": "0138855dda613fe88a65bb238c95ad858edfee54cfdbd7170011c2d0a5de7451",
+            "member_request_ids": [
+              "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 734,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 754,
+                "content": "messages:startsystem你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上限和超时设置。\n发布前检查告警基线，确认错误率和延迟没有异常波动。\n流量按小比例逐步切换，每一步记录观察时间和验收结果。\n配置变更须明确默认值、覆盖范围以及配置生效方式。\n所有操作记录保留执行人、时间和关联工单，便于复盘。\n审核结论应区分已验证事项和待处理事项，并指明负责人。\n团队规则结束。\n本次审核日期：2026"
+              },
+              "request_id": "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 734,
+                  "byte_end": 740,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 6,
+              "excerpt": "-09-23"
+            }
+          },
+          {
+            "fingerprint": "603d921f2e7fd32b32fad3286e2112681067ccb1b38b54e14a637e2d935f3824",
+            "member_request_ids": [
+              "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 734,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 754,
+                "content": "messages:startsystem你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上限和超时设置。\n发布前检查告警基线，确认错误率和延迟没有异常波动。\n流量按小比例逐步切换，每一步记录观察时间和验收结果。\n配置变更须明确默认值、覆盖范围以及配置生效方式。\n所有操作记录保留执行人、时间和关联工单，便于复盘。\n审核结论应区分已验证事项和待处理事项，并指明负责人。\n团队规则结束。\n本次审核日期：2026"
+              },
+              "request_id": "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 734,
+                  "byte_end": 740,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 6,
+              "excerpt": "-12-01"
+            }
+          },
+          {
+            "fingerprint": "950fe61cd24fe09f14c58604af21731cedcd2fcb716e8aa70906e2bdc58f7463",
+            "member_request_ids": [
+              "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 734,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 754,
+                "content": "messages:startsystem你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上限和超时设置。\n发布前检查告警基线，确认错误率和延迟没有异常波动。\n流量按小比例逐步切换，每一步记录观察时间和验收结果。\n配置变更须明确默认值、覆盖范围以及配置生效方式。\n所有操作记录保留执行人、时间和关联工单，便于复盘。\n审核结论应区分已验证事项和待处理事项，并指明负责人。\n团队规则结束。\n本次审核日期：2026"
+              },
+              "request_id": "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 734,
+                  "byte_end": 740,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 6,
+              "excerpt": "-11-19"
+            }
+          },
+          {
+            "fingerprint": "e0e4d8f05d057a384c721578f58ea8ad78b1ba8a57939f2a22104b0ebaa63483",
+            "member_request_ids": [
+              "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 734,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 754,
+                "content": "messages:startsystem你是生产发布审核助手，依据以下团队规则审查变更。\n变更必须关联需求编号、负责人、影响服务和预计发布窗口。\n数据库迁移需要同时说明旧版本兼容策略和回滚步骤。\n涉及支付链路时，先核对幂等键、重试上限和超时设置。\n发布前检查告警基线，确认错误率和延迟没有异常波动。\n流量按小比例逐步切换，每一步记录观察时间和验收结果。\n配置变更须明确默认值、覆盖范围以及配置生效方式。\n所有操作记录保留执行人、时间和关联工单，便于复盘。\n审核结论应区分已验证事项和待处理事项，并指明负责人。\n团队规则结束。\n本次审核日期：2026"
+              },
+              "request_id": "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 734,
+                  "byte_end": 740,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 6,
+              "excerpt": "-10-08"
+            }
+          }
+        ],
+        "facts": [
+          {
+            "kind": "content_variation",
+            "detail": "观察到 4 个内容变体"
+          },
+          {
+            "kind": "scope",
+            "detail": "messages:VisibleText:message:system:content:system:-"
+          }
+        ]
+      },
+      "recovered_stable": {
+        "sources": [
+          {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "messages",
+              "message:system:content",
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 740,
+            "byte_end": 1392,
+            "role": "system"
+          }
+        ],
+        "utf8_bytes": 652,
+        "support_count": 4,
+        "excerpt": "\n发布操作手册：\n第一步：检查构建产物、版本号与审批记录是否一致。\n第二步：确认备份完成，并在隔离环境验证恢复步骤。\n第三步：选择一台实例部署，执行登录、下单和退款检查。\n第四步：观察日志中的错误类型，核对新旧版本指标差异。\n第五步：逐批扩大流量，每批完成后确认业务指标正常。\n第六步：若错误率超出阈值，暂停扩容并执行预定回滚。\n第七步：记录最终版本、部署范围和遗留问题处理计划。\n第八步：通知值班人员接手观察，并归档本次发布记录。\n操作手册结束。"
+      },
+      "actual_prefix_bytes": 754,
+      "potential_prefix_bytes": 1406,
+      "blocked_stable_bytes": 652,
+      "comparable_count": 4,
+      "affected_count": 3,
+      "confidence": 1.0,
+      "score": {
+        "blocked_stable_bytes": 652,
+        "affected_count": 3,
+        "confidence": 1.0,
+        "score": 1956.0
+      },
+      "insights": [
+        {
+          "summary": "评估将易变内容后移到稳定上下文之后",
+          "detail": "同一逻辑位置的变化过早阻断了后续稳定前缀"
+        }
+      ]
+    },
+    {
+      "id": "defect-811e48fb99579b1cbd554e2f",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "coding-time",
+        "kv_namespace": "synthetic-demo"
+      },
+      "template_id": "715cbd446a860de9b455e405a7e7315a62ed8ee04d0a058d84dad4b1a9803346",
+      "mismatch": {
+        "pattern": "value_mismatch",
+        "variants": [
+          {
+            "fingerprint": "231da6d8c181ef31b51473f7609aaacfdf124a11f121650fde05c9bf68bac11a",
+            "member_request_ids": [
+              "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 84,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 104,
+                "content": "messages:startsystem你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-"
+              },
+              "request_id": "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 84,
+                  "byte_end": 95,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 11,
+              "excerpt": "11-29 10:12"
+            }
+          },
+          {
+            "fingerprint": "9db515cdfbc4959d6a6243c31f12a055880e91cc9018f3c334a658b9b628a3db",
+            "member_request_ids": [
+              "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 84,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 104,
+                "content": "messages:startsystem你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-"
+              },
+              "request_id": "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 84,
+                  "byte_end": 95,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 11,
+              "excerpt": "12-01 08:41"
+            }
+          },
+          {
+            "fingerprint": "b2af8484e8a671a5b724937330d0542cf2da3c3593c9a17c0b584416938b4482",
+            "member_request_ids": [
+              "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 84,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 104,
+                "content": "messages:startsystem你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-"
+              },
+              "request_id": "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 84,
+                  "byte_end": 95,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 11,
+              "excerpt": "11-30 18:26"
+            }
+          },
+          {
+            "fingerprint": "fcee3712485a7ce8f67f1bf40058b659e9e83071db83cff6bef6cc1ce6084b5a",
+            "member_request_ids": [
+              "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 84,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 104,
+                "content": "messages:startsystem你是研发助手，负责维护订单服务。\n工作区信息更新时间：2026-"
+              },
+              "request_id": "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 84,
+                  "byte_end": 95,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 11,
+              "excerpt": "11-27 16:05"
+            }
+          }
+        ],
+        "facts": [
+          {
+            "kind": "content_variation",
+            "detail": "观察到 4 个内容变体"
+          },
+          {
+            "kind": "scope",
+            "detail": "messages:VisibleText:message:system:content:system:-"
+          }
+        ]
+      },
+      "recovered_stable": {
+        "sources": [
+          {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "messages",
+              "message:system:content",
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 95,
+            "byte_end": 450,
+            "role": "system"
+          }
+        ],
+        "utf8_bytes": 355,
+        "support_count": 4,
+        "excerpt": "。\n先阅读仓库入口、接口契约与现有测试，再定位问题涉及的模块。保持公开接口兼容，复用项目已有组件，避免引入无关依赖。修改后运行对应的功能测试，解释行为变化以及尚未验证的边界。交付说明必须列出修改位置、验证结果与回滚方式，不得编造执行结果。"
+      },
+      "actual_prefix_bytes": 104,
+      "potential_prefix_bytes": 459,
+      "blocked_stable_bytes": 355,
+      "comparable_count": 4,
+      "affected_count": 3,
+      "confidence": 0.9786551339285714,
+      "score": {
+        "blocked_stable_bytes": 355,
+        "affected_count": 3,
+        "confidence": 0.9786551339285714,
+        "score": 1042.2677176339284
+      },
+      "insights": [
+        {
+          "summary": "评估将易变内容后移到稳定上下文之后",
+          "detail": "同一逻辑位置的变化过早阻断了后续稳定前缀"
+        }
+      ]
+    },
+    {
+      "id": "defect-cf6303933ddedcf2d14d875a",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "user-memory",
+        "kv_namespace": "synthetic-demo"
+      },
+      "template_id": "fbda55dc615c9db9f10543451bb5779746072390adc228df39cd7fa9a72f4611",
+      "mismatch": {
+        "pattern": "mixed",
+        "variants": [
+          {
+            "fingerprint": "128eb1c9d2a960364237863a57dac83eeeef36e31c29401a050b20fd116b19e2",
+            "member_request_ids": [
+              "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 69,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 89,
+                "content": "messages:startsystem你是团队研发助手，协助维护订单服务与发布流程。"
+              },
+              "request_id": "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[1].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 4,
+                  "byte_start": 0,
+                  "byte_end": 88,
+                  "role": "system"
+                },
+                {
+                  "json_path": "$.messages[1].role",
+                  "logical_scope": [
+                    "messages",
+                    "message:role",
+                    "system"
+                  ],
+                  "unit_index": 3,
+                  "byte_start": 0,
+                  "byte_end": 6,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 94,
+              "excerpt": "system<memory>用户记忆：工作区使用中文文档，示例命令使用 Bash。</memory>"
+            }
+          },
+          {
+            "fingerprint": "2c440a50a419ea009c3d79c1a69034bbaea2b70afceaa4b37c4e543507b6d14e",
+            "member_request_ids": [
+              "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 69,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 89,
+                "content": "messages:startsystem你是团队研发助手，协助维护订单服务与发布流程。"
+              },
+              "request_id": "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[1].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 4,
+                  "byte_start": 0,
+                  "byte_end": 92,
+                  "role": "system"
+                },
+                {
+                  "json_path": "$.messages[1].role",
+                  "logical_scope": [
+                    "messages",
+                    "message:role",
+                    "system"
+                  ],
+                  "unit_index": 3,
+                  "byte_start": 0,
+                  "byte_end": 6,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 98,
+              "excerpt": "system<memory>用户记忆：维护订单服务，发布前需要值班负责人审批。</memory>"
+            }
+          },
+          {
+            "fingerprint": "a792d6fc013bd5cfaa4cdcba6152cdefbd79e5b81b3095cdbb0df82c6d2f2922",
+            "member_request_ids": [
+              "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 69,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 89,
+                "content": "messages:startsystem你是团队研发助手，协助维护订单服务与发布流程。"
+              },
+              "request_id": "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[1].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 4,
+                  "byte_start": 0,
+                  "byte_end": 77,
+                  "role": "system"
+                },
+                {
+                  "json_path": "$.messages[1].role",
+                  "logical_scope": [
+                    "messages",
+                    "message:role",
+                    "system"
+                  ],
+                  "unit_index": 3,
+                  "byte_start": 0,
+                  "byte_end": 6,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 83,
+              "excerpt": "system<memory>用户记忆：偏好先给结论，再列出操作步骤。</memory>"
+            }
+          },
+          {
+            "fingerprint": "e0f166dd63a26fecdfdf91e4fb45c24c31713686d74428d2064ccb937e76dba2",
+            "member_request_ids": [
+              "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 69,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 89,
+                "content": "messages:startsystem你是团队研发助手，协助维护订单服务与发布流程。"
+              },
+              "request_id": "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0",
+              "sources": [],
+              "utf8_bytes": 0
+            }
+          }
+        ],
+        "facts": [
+          {
+            "kind": "content_variation",
+            "detail": "观察到 3 个内容变体"
+          },
+          {
+            "kind": "insertion_deletion",
+            "detail": "成员在同一模板 region 中存在插入、缺失或位移"
+          },
+          {
+            "kind": "scope",
+            "detail": "messages:Role:message:role:system:-/messages:VisibleText:message:system:content:system:-"
+          }
+        ]
+      },
+      "recovered_stable": {
+        "sources": [
+          {
+            "json_path": "$.messages[2].role",
+            "logical_scope": [
+              "messages",
+              "message:role",
+              "system"
+            ],
+            "unit_index": 5,
+            "byte_start": 0,
+            "byte_end": 6,
+            "role": "system"
+          },
+          {
+            "json_path": "$.messages[2].content",
+            "logical_scope": [
+              "messages",
+              "message:system:content",
+              "system"
+            ],
+            "unit_index": 6,
+            "byte_start": 0,
+            "byte_end": 348,
+            "role": "system"
+          }
+        ],
+        "utf8_bytes": 354,
+        "support_count": 4,
+        "excerpt": "system回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认事项排列，保留原文中的版本号与适用条件。"
+      },
+      "actual_prefix_bytes": 89,
+      "potential_prefix_bytes": 443,
+      "blocked_stable_bytes": 354,
+      "comparable_count": 4,
+      "affected_count": 3,
+      "confidence": 0.832276089048306,
+      "score": {
+        "blocked_stable_bytes": 354,
+        "affected_count": 3,
+        "confidence": 0.832276089048306,
+        "score": 883.8772065693009
+      },
+      "insights": [
+        {
+          "summary": "评估将中途变化改为尾部追加"
+        },
+        {
+          "summary": "评估将易变内容后移到稳定上下文之后",
+          "detail": "同一逻辑位置的变化过早阻断了后续稳定前缀"
+        }
+      ]
+    },
+    {
+      "id": "defect-4943324756b0dee1af960586",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "account-context",
+        "kv_namespace": "synthetic-demo"
+      },
+      "template_id": "a306e9442b5bf237a74498ea39dc1a0cf54438a7fd49cdcb225aa60711c496e4",
+      "mismatch": {
+        "pattern": "value_mismatch",
+        "variants": [
+          {
+            "fingerprint": "10de94c16c4a98bad6902c5f83d183b02aa9c062ced78bb1906e7c3b4488c51c",
+            "member_request_ids": [
+              "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 20,
+                "content": "messages:startsystem"
+              },
+              "request_id": "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 0,
+                  "byte_end": 42,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 42,
+              "excerpt": "{ \"tier\": \"enterprise\", \"region\": \"east\" }"
+            }
+          },
+          {
+            "fingerprint": "b78a1d14f683794b11f2ea1a5c521f9ca60ea3fc241ae461192d8b67eb2ebe70",
+            "member_request_ids": [
+              "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 20,
+                "content": "messages:startsystem"
+              },
+              "request_id": "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 0,
+                  "byte_end": 37,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 37,
+              "excerpt": "{\"region\":\"east\",\"tier\":\"enterprise\"}"
+            }
+          },
+          {
+            "fingerprint": "ddbac79e5c7e57b79502ff10994af43d6db4594f55b36ebacce6dad8849d0b60",
+            "member_request_ids": [
+              "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 20,
+                "content": "messages:startsystem"
+              },
+              "request_id": "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 0,
+                  "byte_end": 44,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 44,
+              "excerpt": "{\n  \"region\": \"east\", \"tier\": \"enterprise\"\n}"
+            }
+          },
+          {
+            "fingerprint": "eaf4dbe8210132f359e50c40a3fc5a91473bfd5a004621ddaf831cecf24c4539",
+            "member_request_ids": [
+              "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 20,
+                "content": "messages:startsystem"
+              },
+              "request_id": "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 0,
+                  "byte_end": 37,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 37,
+              "excerpt": "{\"tier\":\"enterprise\",\"region\":\"east\"}"
+            }
+          }
+        ],
+        "facts": [
+          {
+            "kind": "content_variation",
+            "detail": "观察到 4 个内容变体"
+          },
+          {
+            "kind": "scope",
+            "detail": "messages:VisibleText:message:system:content:system:-"
+          },
+          {
+            "kind": "structured_data_equivalent",
+            "detail": "模型可见 JSON 的语法树严格相等，但原始文本表示不同"
+          }
+        ]
+      },
+      "recovered_stable": {
+        "sources": [
+          {
+            "json_path": "$.messages[1].role",
+            "logical_scope": [
+              "messages",
+              "message:role",
+              "system"
+            ],
+            "unit_index": 3,
+            "byte_start": 0,
+            "byte_end": 6,
+            "role": "system"
+          },
+          {
+            "json_path": "$.messages[1].content",
+            "logical_scope": [
+              "messages",
+              "message:system:content",
+              "system"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 267,
+            "role": "system"
+          }
+        ],
+        "utf8_bytes": 273,
+        "support_count": 4,
+        "excerpt": "system先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。"
+      },
+      "actual_prefix_bytes": 20,
+      "potential_prefix_bytes": 293,
+      "blocked_stable_bytes": 273,
+      "comparable_count": 4,
+      "affected_count": 3,
+      "confidence": 0.9806784935110243,
+      "score": {
+        "blocked_stable_bytes": 273,
+        "affected_count": 3,
+        "confidence": 0.9806784935110243,
+        "score": 803.1756861855289
+      },
+      "insights": [
+        {
+          "summary": "使用确定的模型可见序列化格式",
+          "detail": "固定对象键序、空白、换行与转义策略"
+        },
+        {
+          "summary": "评估将易变内容后移到稳定上下文之后",
+          "detail": "同一逻辑位置的变化过早阻断了后续稳定前缀"
+        }
+      ]
+    },
+    {
+      "id": "defect-3b54ae102998810e37c34444",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "tool-router",
+        "kv_namespace": "synthetic-demo"
+      },
+      "template_id": "bd12a6fcbefd4b114448f0e892e0eab34e48439588ab64d9a59b16b6443fe296",
+      "mismatch": {
+        "pattern": "reorder",
+        "variants": [
+          {
+            "fingerprint": "3315f6e1670c160b89860ac753094b51366c3146e7bbbb0e8e0d793b070b7ae1",
+            "member_request_ids": [
+              "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.tools",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 11
+                  }
+                ],
+                "utf8_bytes": 11,
+                "content": "tools:start"
+              },
+              "request_id": "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+              "sources": [
+                {
+                  "json_path": "$.tools[0]",
+                  "logical_scope": [
+                    "tools",
+                    "tool-definition",
+                    "lookup_ticket"
+                  ],
+                  "unit_index": 1,
+                  "byte_start": 0,
+                  "byte_end": 234
+                },
+                {
+                  "json_path": "$.tools[1]",
+                  "logical_scope": [
+                    "tools",
+                    "tool-definition",
+                    "search_documents"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 0,
+                  "byte_end": 237
+                }
+              ],
+              "utf8_bytes": 471,
+              "excerpt": "{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"name\":\"lookup_ticket\",\"parameters\":{\"properties\":{\"query\":{\"type\":\"string\"}},\"type\":\"object\"}},\"typ"
+            }
+          },
+          {
+            "fingerprint": "fd8b728deb441f1b6fa12380ccfa88cb3ba851a82928a65c84e2d90d62af3b2c",
+            "member_request_ids": [
+              "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.tools",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 11
+                  }
+                ],
+                "utf8_bytes": 11,
+                "content": "tools:start"
+              },
+              "request_id": "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+              "sources": [
+                {
+                  "json_path": "$.tools[0]",
+                  "logical_scope": [
+                    "tools",
+                    "tool-definition",
+                    "lookup_ticket"
+                  ],
+                  "unit_index": 1,
+                  "byte_start": 0,
+                  "byte_end": 237
+                },
+                {
+                  "json_path": "$.tools[1]",
+                  "logical_scope": [
+                    "tools",
+                    "tool-definition",
+                    "search_documents"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 0,
+                  "byte_end": 234
+                }
+              ],
+              "utf8_bytes": 471,
+              "excerpt": "{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"name\":\"search_documents\",\"parameters\":{\"properties\":{\"query\":{\"type\":\"string\"}},\"type\":\"object\"}},\""
+            }
+          }
+        ],
+        "facts": [
+          {
+            "kind": "reorder",
+            "detail": "稳定且唯一的元素身份可一一对应，但顺序不同"
+          },
+          {
+            "kind": "scope",
+            "detail": "tools:ToolDefinition:tool-definition:-:lookup_ticket/tools:ToolDefinition:tool-definition:-:search_documents"
+          }
+        ]
+      },
+      "recovered_stable": {
+        "sources": [
+          {
+            "json_path": "$.tools",
+            "logical_scope": [
+              "tools",
+              "tools:end"
+            ],
+            "unit_index": 3,
+            "byte_start": 0,
+            "byte_end": 9
+          },
+          {
+            "json_path": "$.messages",
+            "logical_scope": [
+              "messages",
+              "messages:start"
+            ],
+            "unit_index": 4,
+            "byte_start": 0,
+            "byte_end": 14
+          },
+          {
+            "json_path": "$.messages[0].role",
+            "logical_scope": [
+              "messages",
+              "message:role",
+              "system"
+            ],
+            "unit_index": 5,
+            "byte_start": 0,
+            "byte_end": 6,
+            "role": "system"
+          },
+          {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "messages",
+              "message:system:content",
+              "system"
+            ],
+            "unit_index": 6,
+            "byte_start": 0,
+            "byte_end": 348,
+            "role": "system"
+          }
+        ],
+        "utf8_bytes": 377,
+        "support_count": 4,
+        "excerpt": "tools:endmessages:startsystem回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别陈述依据；没有足够证据时说明缺失的信息。输出按结论、依据、待确认事项排列，保留原文中的版本号与适用条件。"
+      },
+      "actual_prefix_bytes": 11,
+      "potential_prefix_bytes": 388,
+      "blocked_stable_bytes": 377,
+      "comparable_count": 4,
+      "affected_count": 2,
+      "confidence": 1.0,
+      "score": {
+        "blocked_stable_bytes": 377,
+        "affected_count": 2,
+        "confidence": 1.0,
+        "score": 754.0
+      },
+      "insights": [
+        {
+          "summary": "使用稳定且确定的元素生成顺序"
+        }
+      ]
+    },
+    {
+      "id": "defect-3e38ec50184178a3e814dfc3",
+      "comparison_group": {
+        "time_window_key": "1796115600",
+        "endpoint_key": "demo-gateway/chat/completions",
+        "model": "demo-model",
+        "context_schema_key": "openai-compatible-chat/v1",
+        "agent_key": "support-policy",
+        "kv_namespace": "synthetic-demo"
+      },
+      "template_id": "819b1e7f1a698e96c15ff168d1c3d05fa5361fc410d050476c04333bd2a970da",
+      "mismatch": {
+        "pattern": "value_mismatch",
+        "variants": [
+          {
+            "fingerprint": "f57d5b930efc93452aa0365e8e73613a3adbea8119fa0a29ca37a6bcb1e08546",
+            "member_request_ids": [
+              "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 43,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 63,
+                "content": "messages:startsystem你是订单客服助手。\n退货规则："
+              },
+              "request_id": "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 43,
+                  "byte_end": 49,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 6,
+              "excerpt": "十五"
+            }
+          },
+          {
+            "fingerprint": "fcf507fdc17e1365a243dc49cd1d5fd4c3478de268dc95b920c5d9cc7004405d",
+            "member_request_ids": [
+              "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0"
+            ],
+            "representative": {
+              "prefix": {
+                "sources": [
+                  {
+                    "json_path": "$.messages",
+                    "unit_index": 0,
+                    "byte_start": 0,
+                    "byte_end": 14
+                  },
+                  {
+                    "json_path": "$.messages[0].role",
+                    "unit_index": 1,
+                    "byte_start": 0,
+                    "byte_end": 6,
+                    "role": "system"
+                  },
+                  {
+                    "json_path": "$.messages[0].content",
+                    "unit_index": 2,
+                    "byte_start": 0,
+                    "byte_end": 43,
+                    "role": "system"
+                  }
+                ],
+                "utf8_bytes": 63,
+                "content": "messages:startsystem你是订单客服助手。\n退货规则："
+              },
+              "request_id": "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+              "sources": [
+                {
+                  "json_path": "$.messages[0].content",
+                  "logical_scope": [
+                    "messages",
+                    "message:system:content",
+                    "system"
+                  ],
+                  "unit_index": 2,
+                  "byte_start": 43,
+                  "byte_end": 46,
+                  "role": "system"
+                }
+              ],
+              "utf8_bytes": 3,
+              "excerpt": "七"
+            }
+          }
+        ],
+        "facts": [
+          {
+            "kind": "fixed_variants",
+            "detail": "观察到 2 个内容变体"
+          },
+          {
+            "kind": "scope",
+            "detail": "messages:VisibleText:message:system:content:system:-"
+          }
+        ]
+      },
+      "recovered_stable": {
+        "sources": [
+          {
+            "json_path": "$.messages[0].content",
+            "logical_scope": [
+              "messages",
+              "message:system:content",
+              "system"
+            ],
+            "unit_index": 2,
+            "byte_start": 46,
+            "byte_end": 335,
+            "role": "system"
+          }
+        ],
+        "utf8_bytes": 289,
+        "support_count": 4,
+        "excerpt": "天内支持退货。\n先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断依据、所需材料和下一步操作，不暴露其他客户的信息。"
+      },
+      "actual_prefix_bytes": 63,
+      "potential_prefix_bytes": 352,
+      "blocked_stable_bytes": 289,
+      "comparable_count": 4,
+      "affected_count": 2,
+      "confidence": 0.9891315739329269,
+      "score": {
+        "blocked_stable_bytes": 289,
+        "affected_count": 2,
+        "confidence": 0.9891315739329269,
+        "score": 571.7180497332317
+      },
+      "insights": [
+        {
+          "summary": "统一稳定内容的配置或模板版本",
+          "detail": "同一逻辑位置的变化过早阻断了后续稳定前缀"
+        }
+      ]
+    }
+  ],
+  "top_k": [
+    "defect-bdaacbcedef116ed4513913c",
+    "defect-811e48fb99579b1cbd554e2f",
+    "defect-cf6303933ddedcf2d14d875a",
+    "defect-4943324756b0dee1af960586",
+    "defect-3b54ae102998810e37c34444",
+    "defect-3e38ec50184178a3e814dfc3"
+  ],
+  "session_reports": [
+    {
+      "session_key": "tool-router",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 0,
+      "fork_count": 0,
+      "reorder_count": 3,
+      "reset_count": 0,
+      "context_refresh_count": 3,
+      "total_recomputed_bytes": 2634,
+      "total_stable_after_switch_bytes": 708,
+      "total_prefix_cut_bytes": 0,
+      "avg_prefix_cut_bytes": 0,
+      "total_abandoned_prefix_bytes": 2499,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "reorder",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+          "next_request_id": "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+          "lcp_units": 1,
+          "lcp_bytes": 42,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 864,
+          "retained_prefix_bytes": 31,
+          "prefix_reuse_ratio": 0.03587962962962963,
+          "abandoned_prefix_bytes": 833,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 920,
+          "recomputed_bytes": 878,
+          "stable_after_switch_bytes": 237,
+          "next_block_runs": "工具定义 [lookup_ticket]：{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"nam… → 工具定义 [search_documents]：{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"nam… → 系统：回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别… → 用户：查询发布审批工单及其关联文档。"
+        },
+        {
+          "event_type": "reorder",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+          "next_request_id": "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0",
+          "lcp_units": 1,
+          "lcp_bytes": 42,
+          "previous_pair_lcp_bytes": 42,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 864,
+          "retained_prefix_bytes": 31,
+          "prefix_reuse_ratio": 0.03587962962962963,
+          "abandoned_prefix_bytes": 833,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 920,
+          "recomputed_bytes": 878,
+          "stable_after_switch_bytes": 234,
+          "next_block_runs": "工具定义 [search_documents]：{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"nam… → 工具定义 [lookup_ticket]：{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"nam… → 系统：回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别… → 用户：查询发布审批工单及其关联文档。"
+        },
+        {
+          "event_type": "reorder",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0",
+          "next_request_id": "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+          "lcp_units": 1,
+          "lcp_bytes": 42,
+          "previous_pair_lcp_bytes": 42,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 864,
+          "retained_prefix_bytes": 31,
+          "prefix_reuse_ratio": 0.03587962962962963,
+          "abandoned_prefix_bytes": 833,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 920,
+          "recomputed_bytes": 878,
+          "stable_after_switch_bytes": 237,
+          "next_block_runs": "工具定义 [lookup_ticket]：{\"function\":{\"description\":\"按工单编号查询处理状态，返回负责人、进展和最近一次更新时间。\",\"nam… → 工具定义 [search_documents]：{\"function\":{\"description\":\"按关键词检索用户有权限访问的内部文档，返回标题、段落和来源。\",\"nam… → 系统：回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别… → 用户：查询发布审批工单及其关联文档。"
+        }
+      ]
+    },
+    {
+      "session_key": "release-long-context",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 0,
+      "fork_count": 0,
+      "reorder_count": 0,
+      "reset_count": 3,
+      "context_refresh_count": 3,
+      "total_recomputed_bytes": 2161,
+      "total_stable_after_switch_bytes": 0,
+      "total_prefix_cut_bytes": 1,
+      "avg_prefix_cut_bytes": 0,
+      "total_abandoned_prefix_bytes": 2113,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "reset",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0",
+          "next_request_id": "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+          "lcp_units": 2,
+          "lcp_bytes": 756,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 1440,
+          "retained_prefix_bytes": 736,
+          "prefix_reuse_ratio": 0.5111111111111111,
+          "abandoned_prefix_bytes": 704,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 1476,
+          "recomputed_bytes": 720,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是生产发布审核助手，依据以下团队规则审查变更。 变更必须关联需求编号、负责人、影响服务和预计发布窗口。 数据库迁移需要同时说明… → 用户：请审核订单服务的连接池配置变更。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+          "next_request_id": "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+          "lcp_units": 2,
+          "lcp_bytes": 756,
+          "previous_pair_lcp_bytes": 756,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 1440,
+          "retained_prefix_bytes": 736,
+          "prefix_reuse_ratio": 0.5111111111111111,
+          "abandoned_prefix_bytes": 704,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 1476,
+          "recomputed_bytes": 720,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是生产发布审核助手，依据以下团队规则审查变更。 变更必须关联需求编号、负责人、影响服务和预计发布窗口。 数据库迁移需要同时说明… → 用户：请审核订单服务的连接池配置变更。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+          "next_request_id": "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+          "lcp_units": 2,
+          "lcp_bytes": 755,
+          "previous_pair_lcp_bytes": 756,
+          "prefix_cut_bytes": 1,
+          "previous_total_bytes": 1440,
+          "retained_prefix_bytes": 735,
+          "prefix_reuse_ratio": 0.5104166666666666,
+          "abandoned_prefix_bytes": 705,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 1476,
+          "recomputed_bytes": 721,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是生产发布审核助手，依据以下团队规则审查变更。 变更必须关联需求编号、负责人、影响服务和预计发布窗口。 数据库迁移需要同时说明… → 用户：请审核订单服务的连接池配置变更。"
+        }
+      ]
+    },
+    {
+      "session_key": "user-memory",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 0,
+      "fork_count": 3,
+      "reorder_count": 0,
+      "reset_count": 0,
+      "context_refresh_count": 3,
+      "total_recomputed_bytes": 1429,
+      "total_stable_after_switch_bytes": 400,
+      "total_prefix_cut_bytes": 0,
+      "avg_prefix_cut_bytes": 0,
+      "total_abandoned_prefix_bytes": 1275,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "fork",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0",
+          "next_request_id": "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+          "lcp_units": 4,
+          "lcp_bytes": 95,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 453,
+          "retained_prefix_bytes": 69,
+          "prefix_reuse_ratio": 0.152317880794702,
+          "abandoned_prefix_bytes": 384,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 578,
+          "recomputed_bytes": 483,
+          "stable_after_switch_bytes": 400,
+          "next_block_runs": "系统：你是团队研发助手，协助维护订单服务与发布流程。 → 系统：<memory>用户记忆：偏好先给结论，再列出操作步骤。</memory> → 系统：回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别… → 用户：介绍生产发布的注意事项。"
+        },
+        {
+          "event_type": "fork",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+          "next_request_id": "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+          "lcp_units": 4,
+          "lcp_bytes": 118,
+          "previous_pair_lcp_bytes": 95,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 530,
+          "retained_prefix_bytes": 92,
+          "prefix_reuse_ratio": 0.17358490566037735,
+          "abandoned_prefix_bytes": 438,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 593,
+          "recomputed_bytes": 475,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是团队研发助手，协助维护订单服务与发布流程。 → 系统：<memory>用户记忆：维护订单服务，发布前需要值班负责人审批。</memory> → 系统：回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别… → 用户：介绍生产发布的注意事项。"
+        },
+        {
+          "event_type": "fork",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+          "next_request_id": "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+          "lcp_units": 4,
+          "lcp_bytes": 118,
+          "previous_pair_lcp_bytes": 118,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 545,
+          "retained_prefix_bytes": 92,
+          "prefix_reuse_ratio": 0.1688073394495413,
+          "abandoned_prefix_bytes": 453,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 589,
+          "recomputed_bytes": 471,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是团队研发助手，协助维护订单服务与发布流程。 → 系统：<memory>用户记忆：工作区使用中文文档，示例命令使用 Bash。</memory> → 系统：回答内部文档问题时，每个结论应注明文档标题与章节。只使用当前用户有权限访问的材料，不把推断当作已确认事实。多个来源互相矛盾时分别… → 用户：介绍生产发布的注意事项。"
+        }
+      ]
+    },
+    {
+      "session_key": "coding-time",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 0,
+      "fork_count": 0,
+      "reorder_count": 0,
+      "reset_count": 3,
+      "context_refresh_count": 3,
+      "total_recomputed_bytes": 1255,
+      "total_stable_after_switch_bytes": 0,
+      "total_prefix_cut_bytes": 3,
+      "avg_prefix_cut_bytes": 1,
+      "total_abandoned_prefix_bytes": 1207,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "reset",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+          "next_request_id": "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+          "lcp_units": 2,
+          "lcp_bytes": 108,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 489,
+          "retained_prefix_bytes": 88,
+          "prefix_reuse_ratio": 0.17995910020449898,
+          "abandoned_prefix_bytes": 401,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 525,
+          "recomputed_bytes": 417,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是研发助手，负责维护订单服务。 工作区信息更新时间：2026-11-29 10:12。 先阅读仓库入口、接口契约与现有测试，再… → 用户：请检查当前模块的错误处理。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+          "next_request_id": "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+          "lcp_units": 2,
+          "lcp_bytes": 107,
+          "previous_pair_lcp_bytes": 108,
+          "prefix_cut_bytes": 1,
+          "previous_total_bytes": 489,
+          "retained_prefix_bytes": 87,
+          "prefix_reuse_ratio": 0.17791411042944785,
+          "abandoned_prefix_bytes": 402,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 525,
+          "recomputed_bytes": 418,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是研发助手，负责维护订单服务。 工作区信息更新时间：2026-11-30 18:26。 先阅读仓库入口、接口契约与现有测试，再… → 用户：请检查当前模块的错误处理。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+          "next_request_id": "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0",
+          "lcp_units": 2,
+          "lcp_bytes": 105,
+          "previous_pair_lcp_bytes": 107,
+          "prefix_cut_bytes": 2,
+          "previous_total_bytes": 489,
+          "retained_prefix_bytes": 85,
+          "prefix_reuse_ratio": 0.1738241308793456,
+          "abandoned_prefix_bytes": 404,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 525,
+          "recomputed_bytes": 420,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是研发助手，负责维护订单服务。 工作区信息更新时间：2026-12-01 08:41。 先阅读仓库入口、接口契约与现有测试，再… → 用户：请检查当前模块的错误处理。"
+        }
+      ]
+    },
+    {
+      "session_key": "account-context",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 0,
+      "fork_count": 0,
+      "reorder_count": 0,
+      "reset_count": 3,
+      "context_refresh_count": 3,
+      "total_recomputed_bytes": 1095,
+      "total_stable_after_switch_bytes": 0,
+      "total_prefix_cut_bytes": 0,
+      "avg_prefix_cut_bytes": 0,
+      "total_abandoned_prefix_bytes": 1029,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "reset",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0",
+          "next_request_id": "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+          "lcp_units": 2,
+          "lcp_bytes": 21,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 340,
+          "retained_prefix_bytes": 1,
+          "prefix_reuse_ratio": 0.0029411764705882353,
+          "abandoned_prefix_bytes": 339,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 387,
+          "recomputed_bytes": 366,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：{ \"tier\": \"enterprise\", \"region\": \"east\" } → 系统：先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断… → 用户：说明当前账户的服务范围。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+          "next_request_id": "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+          "lcp_units": 2,
+          "lcp_bytes": 21,
+          "previous_pair_lcp_bytes": 21,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 345,
+          "retained_prefix_bytes": 1,
+          "prefix_reuse_ratio": 0.002898550724637681,
+          "abandoned_prefix_bytes": 344,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 389,
+          "recomputed_bytes": 368,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：{ \"region\": \"east\", \"tier\": \"enterprise\" } → 系统：先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断… → 用户：说明当前账户的服务范围。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+          "next_request_id": "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+          "lcp_units": 2,
+          "lcp_bytes": 21,
+          "previous_pair_lcp_bytes": 21,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 347,
+          "retained_prefix_bytes": 1,
+          "prefix_reuse_ratio": 0.002881844380403458,
+          "abandoned_prefix_bytes": 346,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 382,
+          "recomputed_bytes": 361,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：{\"tier\":\"enterprise\",\"region\":\"east\"} → 系统：先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应转交人工审核，不得擅自承诺赔付。答复需要包含判断… → 用户：说明当前账户的服务范围。"
+        }
+      ]
+    },
+    {
+      "session_key": "support-policy",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 0,
+      "fork_count": 0,
+      "reorder_count": 0,
+      "reset_count": 3,
+      "context_refresh_count": 3,
+      "total_recomputed_bytes": 1038,
+      "total_stable_after_switch_bytes": 0,
+      "total_prefix_cut_bytes": 0,
+      "avg_prefix_cut_bytes": 0,
+      "total_abandoned_prefix_bytes": 987,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "reset",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+          "next_request_id": "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+          "lcp_units": 2,
+          "lcp_bytes": 63,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 371,
+          "retained_prefix_bytes": 43,
+          "prefix_reuse_ratio": 0.11590296495956873,
+          "abandoned_prefix_bytes": 328,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 410,
+          "recomputed_bytes": 347,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是订单客服助手。 退货规则：十五天内支持退货。 先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突… → 用户：这笔订单应如何申请退货？"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+          "next_request_id": "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+          "lcp_units": 2,
+          "lcp_bytes": 63,
+          "previous_pair_lcp_bytes": 63,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 374,
+          "retained_prefix_bytes": 43,
+          "prefix_reuse_ratio": 0.11497326203208556,
+          "abandoned_prefix_bytes": 331,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 407,
+          "recomputed_bytes": 344,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是订单客服助手。 退货规则：七天内支持退货。 先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突应… → 用户：这笔订单应如何申请退货？"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+          "next_request_id": "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0",
+          "lcp_units": 2,
+          "lcp_bytes": 63,
+          "previous_pair_lcp_bytes": 63,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 371,
+          "retained_prefix_bytes": 43,
+          "prefix_reuse_ratio": 0.11590296495956873,
+          "abandoned_prefix_bytes": 328,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 410,
+          "recomputed_bytes": 347,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "系统：你是订单客服助手。 退货规则：十五天内支持退货。 先核对订单状态和商品类型，再解释适用条款。退款金额以订单实付为准。遇到条款冲突… → 用户：这笔订单应如何申请退货？"
+        }
+      ]
+    },
+    {
+      "session_key": "incident-refresh",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 7,
+      "append_count": 5,
+      "fork_count": 0,
+      "reorder_count": 0,
+      "reset_count": 1,
+      "context_refresh_count": 1,
+      "total_recomputed_bytes": 555,
+      "total_stable_after_switch_bytes": 60,
+      "total_prefix_cut_bytes": 220,
+      "avg_prefix_cut_bytes": 36,
+      "total_abandoned_prefix_bytes": 282,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "append",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "66ccd3b7ad505bc3da57066dad1188d5f8a290b7570a10dec884c29a8721bcd3:0",
+          "next_request_id": "f69039a3fb4196847695a5200304afcfb5ebcf58bdb36b17c1cf999b889ae375:0",
+          "lcp_units": 3,
+          "lcp_bytes": 93,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 75,
+          "retained_prefix_bytes": 75,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 180,
+          "recomputed_bytes": 87,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：请排查订单服务偶发的超时，先查看最近一小时的请求。 → 助手：已定位到支付回调队列积压，需要检查下游响应。"
+        },
+        {
+          "event_type": "append",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "f69039a3fb4196847695a5200304afcfb5ebcf58bdb36b17c1cf999b889ae375:0",
+          "next_request_id": "7c70667b93f0654eb97b7e2441df6584eabc8108db666676bf5d964f549afd64:0",
+          "lcp_units": 5,
+          "lcp_bytes": 168,
+          "previous_pair_lcp_bytes": 93,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 141,
+          "retained_prefix_bytes": 141,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 250,
+          "recomputed_bytes": 82,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：请排查订单服务偶发的超时，先查看最近一小时的请求。 → 助手：已定位到支付回调队列积压，需要检查下游响应。 → 用户：下游接口的错误率没有升高，请继续检查线程池。"
+        },
+        {
+          "event_type": "append",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "7c70667b93f0654eb97b7e2441df6584eabc8108db666676bf5d964f549afd64:0",
+          "next_request_id": "4518d8bcf2a58fd911530641d014505b766fbd334d49087ad801c50166e4eb91:0",
+          "lcp_units": 7,
+          "lcp_bytes": 238,
+          "previous_pair_lcp_bytes": 168,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 207,
+          "retained_prefix_bytes": 207,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 334,
+          "recomputed_bytes": 96,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：请排查订单服务偶发的超时，先查看最近一小时的请求。 → 助手：已定位到支付回调队列积压，需要检查下游响应。 → 用户：下游接口的错误率没有升高，请继续检查线程池。 → 助手：线程池等待时间上升，建议核对并发配置和连接池容量。"
+        },
+        {
+          "event_type": "reset",
+          "previous_sequence": 4,
+          "next_sequence": 5,
+          "prev_request_id": "4518d8bcf2a58fd911530641d014505b766fbd334d49087ad801c50166e4eb91:0",
+          "next_request_id": "34d528e7b0500d541f6ce0e12c2d1c7218bd5856f534088a0e8ef91f5258711b:0",
+          "lcp_units": 2,
+          "lcp_bytes": 18,
+          "previous_pair_lcp_bytes": 238,
+          "prefix_cut_bytes": 220,
+          "previous_total_bytes": 282,
+          "retained_prefix_bytes": 0,
+          "prefix_reuse_ratio": 0.0,
+          "abandoned_prefix_bytes": 282,
+          "prefix_reuse_outlier": true,
+          "domain_changed": false,
+          "next_total_bytes": 166,
+          "recomputed_bytes": 148,
+          "stable_after_switch_bytes": 0,
+          "next_block_runs": "用户：排障摘要：订单超时与线程池等待相关，下游错误率正常。 → 用户：请比较高峰和低峰时段的连接池使用量。"
+        },
+        {
+          "event_type": "append",
+          "previous_sequence": 5,
+          "next_sequence": 6,
+          "prev_request_id": "34d528e7b0500d541f6ce0e12c2d1c7218bd5856f534088a0e8ef91f5258711b:0",
+          "next_request_id": "f73360a12a5f1f431fcf2f4bcf4104763325b79cf5d67781d486ef070c36b0e6:0",
+          "lcp_units": 5,
+          "lcp_bytes": 154,
+          "previous_pair_lcp_bytes": 18,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 132,
+          "retained_prefix_bytes": 132,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 241,
+          "recomputed_bytes": 87,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：排障摘要：订单超时与线程池等待相关，下游错误率正常。 → 用户：请比较高峰和低峰时段的连接池使用量。 → 助手：高峰连接池使用量达到上限，准备检查等待队列。"
+        },
+        {
+          "event_type": "append",
+          "previous_sequence": 6,
+          "next_sequence": 7,
+          "prev_request_id": "f73360a12a5f1f431fcf2f4bcf4104763325b79cf5d67781d486ef070c36b0e6:0",
+          "next_request_id": "834d759cf88d1fbf5128bfa2f41f8d1d20ca96c611e49cfcfb1998de201c4af7:0",
+          "lcp_units": 7,
+          "lcp_bytes": 229,
+          "previous_pair_lcp_bytes": 154,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 198,
+          "retained_prefix_bytes": 198,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 284,
+          "recomputed_bytes": 55,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：排障摘要：订单超时与线程池等待相关，下游错误率正常。 → 用户：请比较高峰和低峰时段的连接池使用量。 → 助手：高峰连接池使用量达到上限，准备检查等待队列。 → 用户：给出下一步需要采集的指标。"
+        }
+      ]
+    },
+    {
+      "session_key": "incident-append-only",
+      "endpoint_key": "demo-gateway/chat/completions",
+      "model": "demo-model",
+      "request_count": 4,
+      "append_count": 3,
+      "fork_count": 0,
+      "reorder_count": 0,
+      "reset_count": 0,
+      "context_refresh_count": 0,
+      "total_recomputed_bytes": 265,
+      "total_stable_after_switch_bytes": 36,
+      "total_prefix_cut_bytes": 0,
+      "avg_prefix_cut_bytes": 0,
+      "total_abandoned_prefix_bytes": 0,
+      "domain_change_count": 0,
+      "events": [
+        {
+          "event_type": "append",
+          "previous_sequence": 1,
+          "next_sequence": 2,
+          "prev_request_id": "0e4a5a478b8aef5d6fa1346116722b757e3513e74e2ec5a09dd352fc72457aa6:0",
+          "next_request_id": "4335704b62a9a724f0ec0fa0f72571d376f32ebad4c9b351b19ee675a9ed9f53:0",
+          "lcp_units": 3,
+          "lcp_bytes": 93,
+          "previous_pair_lcp_bytes": 0,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 75,
+          "retained_prefix_bytes": 75,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 180,
+          "recomputed_bytes": 87,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：请排查订单服务偶发的超时，先查看最近一小时的请求。 → 助手：已定位到支付回调队列积压，需要检查下游响应。"
+        },
+        {
+          "event_type": "append",
+          "previous_sequence": 2,
+          "next_sequence": 3,
+          "prev_request_id": "4335704b62a9a724f0ec0fa0f72571d376f32ebad4c9b351b19ee675a9ed9f53:0",
+          "next_request_id": "86efdeb39ad49881cb1be9500c2c9863c06edd68b88cc2993669ab57967e5e12:0",
+          "lcp_units": 5,
+          "lcp_bytes": 168,
+          "previous_pair_lcp_bytes": 93,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 141,
+          "retained_prefix_bytes": 141,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 250,
+          "recomputed_bytes": 82,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：请排查订单服务偶发的超时，先查看最近一小时的请求。 → 助手：已定位到支付回调队列积压，需要检查下游响应。 → 用户：下游接口的错误率没有升高，请继续检查线程池。"
+        },
+        {
+          "event_type": "append",
+          "previous_sequence": 3,
+          "next_sequence": 4,
+          "prev_request_id": "86efdeb39ad49881cb1be9500c2c9863c06edd68b88cc2993669ab57967e5e12:0",
+          "next_request_id": "1dd25db904db99e2adcdde6c064be66c10d68975eb46e4fee5a2c5126c223fba:0",
+          "lcp_units": 7,
+          "lcp_bytes": 238,
+          "previous_pair_lcp_bytes": 168,
+          "prefix_cut_bytes": 0,
+          "previous_total_bytes": 207,
+          "retained_prefix_bytes": 207,
+          "prefix_reuse_ratio": 1.0,
+          "abandoned_prefix_bytes": 0,
+          "prefix_reuse_outlier": false,
+          "domain_changed": false,
+          "next_total_bytes": 334,
+          "recomputed_bytes": 96,
+          "stable_after_switch_bytes": 12,
+          "next_block_runs": "用户：请排查订单服务偶发的超时，先查看最近一小时的请求。 → 助手：已定位到支付回调队列积压，需要检查下游响应。 → 用户：下游接口的错误率没有升高，请继续检查线程池。 → 助手：线程池等待时间上升，建议核对并发配置和连接池容量。"
+        }
+      ]
+    }
+  ],
+  "cache_metrics": [
+    {
+      "request_id": "98399377c425d764f31f84a06ab8cc2bbbb4891f0f22fcfd4062649307b6bfd1:0",
+      "session_key": "coding-time",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:00Z",
+      "source": "synthetic-example/coding-time",
+      "prompt_tokens": 138,
+      "cached_tokens": 0,
+      "miss_tokens": 138,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 586
+    },
+    {
+      "request_id": "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+      "session_key": "coding-time",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:01Z",
+      "source": "synthetic-example/coding-time",
+      "prompt_tokens": 138,
+      "cached_tokens": 30,
+      "miss_tokens": 108,
+      "output_tokens": 18,
+      "hit_rate": 0.21739130434782608,
+      "hit_rate_delta": 0.21739130434782608,
+      "basis": "reported",
+      "payload_bytes": 586
+    },
+    {
+      "request_id": "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+      "session_key": "coding-time",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:02Z",
+      "source": "synthetic-example/coding-time",
+      "prompt_tokens": 138,
+      "cached_tokens": 29,
+      "miss_tokens": 109,
+      "output_tokens": 18,
+      "hit_rate": 0.21014492753623187,
+      "hit_rate_delta": -0.007246376811594207,
+      "basis": "reported",
+      "payload_bytes": 586
+    },
+    {
+      "request_id": "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0",
+      "session_key": "coding-time",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:03Z",
+      "source": "synthetic-example/coding-time",
+      "prompt_tokens": 138,
+      "cached_tokens": 29,
+      "miss_tokens": 109,
+      "output_tokens": 18,
+      "hit_rate": 0.21014492753623187,
+      "hit_rate_delta": 0.0,
+      "basis": "reported",
+      "payload_bytes": 586
+    },
+    {
+      "request_id": "5ee053562ba1e89efde76f52c284b53074b5f14ffe5c71f2f179d085c43345d2:0",
+      "session_key": "support-policy",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:04Z",
+      "source": "synthetic-example/support-policy",
+      "prompt_tokens": 108,
+      "cached_tokens": 0,
+      "miss_tokens": 108,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 468
+    },
+    {
+      "request_id": "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+      "session_key": "support-policy",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:05Z",
+      "source": "synthetic-example/support-policy",
+      "prompt_tokens": 109,
+      "cached_tokens": 18,
+      "miss_tokens": 91,
+      "output_tokens": 18,
+      "hit_rate": 0.1651376146788991,
+      "hit_rate_delta": 0.1651376146788991,
+      "basis": "reported",
+      "payload_bytes": 471
+    },
+    {
+      "request_id": "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+      "session_key": "support-policy",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:06Z",
+      "source": "synthetic-example/support-policy",
+      "prompt_tokens": 108,
+      "cached_tokens": 18,
+      "miss_tokens": 90,
+      "output_tokens": 18,
+      "hit_rate": 0.16666666666666666,
+      "hit_rate_delta": 0.0015290519877675657,
+      "basis": "reported",
+      "payload_bytes": 468
+    },
+    {
+      "request_id": "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0",
+      "session_key": "support-policy",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:07Z",
+      "source": "synthetic-example/support-policy",
+      "prompt_tokens": 109,
+      "cached_tokens": 18,
+      "miss_tokens": 91,
+      "output_tokens": 18,
+      "hit_rate": 0.1651376146788991,
+      "hit_rate_delta": -0.0015290519877675657,
+      "basis": "reported",
+      "payload_bytes": 471
+    },
+    {
+      "request_id": "97b7401f5466cd6cae0f7870d488eb5cb2e4d2102aa0c9d98b4300924089bbac:0",
+      "session_key": "account-context",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:08Z",
+      "source": "synthetic-example/account-context",
+      "prompt_tokens": 110,
+      "cached_tokens": 0,
+      "miss_tokens": 110,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 474
+    },
+    {
+      "request_id": "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+      "session_key": "account-context",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:09Z",
+      "source": "synthetic-example/account-context",
+      "prompt_tokens": 111,
+      "cached_tokens": 8,
+      "miss_tokens": 103,
+      "output_tokens": 18,
+      "hit_rate": 0.07207207207207207,
+      "hit_rate_delta": 0.07207207207207207,
+      "basis": "reported",
+      "payload_bytes": 479
+    },
+    {
+      "request_id": "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+      "session_key": "account-context",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:10Z",
+      "source": "synthetic-example/account-context",
+      "prompt_tokens": 112,
+      "cached_tokens": 8,
+      "miss_tokens": 104,
+      "output_tokens": 18,
+      "hit_rate": 0.07142857142857142,
+      "hit_rate_delta": -0.0006435006435006468,
+      "basis": "reported",
+      "payload_bytes": 483
+    },
+    {
+      "request_id": "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+      "session_key": "account-context",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:11Z",
+      "source": "synthetic-example/account-context",
+      "prompt_tokens": 110,
+      "cached_tokens": 8,
+      "miss_tokens": 102,
+      "output_tokens": 18,
+      "hit_rate": 0.07272727272727272,
+      "hit_rate_delta": 0.0012987012987012991,
+      "basis": "reported",
+      "payload_bytes": 474
+    },
+    {
+      "request_id": "ffe1f137d1cfa5a2ba271d24765360f1ef1f032bb12f5f85255c67e84e1673a1:0",
+      "session_key": "user-memory",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:12Z",
+      "source": "synthetic-example/user-memory",
+      "prompt_tokens": 136,
+      "cached_tokens": 0,
+      "miss_tokens": 136,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 579
+    },
+    {
+      "request_id": "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+      "session_key": "user-memory",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:13Z",
+      "source": "synthetic-example/user-memory",
+      "prompt_tokens": 163,
+      "cached_tokens": 32,
+      "miss_tokens": 131,
+      "output_tokens": 18,
+      "hit_rate": 0.19631901840490798,
+      "hit_rate_delta": 0.19631901840490798,
+      "basis": "reported",
+      "payload_bytes": 687
+    },
+    {
+      "request_id": "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+      "session_key": "user-memory",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:14Z",
+      "source": "synthetic-example/user-memory",
+      "prompt_tokens": 167,
+      "cached_tokens": 38,
+      "miss_tokens": 129,
+      "output_tokens": 18,
+      "hit_rate": 0.2275449101796407,
+      "hit_rate_delta": 0.031225891774732728,
+      "basis": "reported",
+      "payload_bytes": 702
+    },
+    {
+      "request_id": "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+      "session_key": "user-memory",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:15Z",
+      "source": "synthetic-example/user-memory",
+      "prompt_tokens": 166,
+      "cached_tokens": 38,
+      "miss_tokens": 128,
+      "output_tokens": 18,
+      "hit_rate": 0.2289156626506024,
+      "hit_rate_delta": 0.0013707524709616892,
+      "basis": "reported",
+      "payload_bytes": 698
+    },
+    {
+      "request_id": "8b20b05b2d8e990f708c28de4b6e7acc330ff6e97b2e0b931853b6f81f583f83:0",
+      "session_key": "tool-router",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:16Z",
+      "source": "synthetic-example/tool-router",
+      "prompt_tokens": 232,
+      "cached_tokens": 0,
+      "miss_tokens": 232,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 971
+    },
+    {
+      "request_id": "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+      "session_key": "tool-router",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:17Z",
+      "source": "synthetic-example/tool-router",
+      "prompt_tokens": 232,
+      "cached_tokens": 10,
+      "miss_tokens": 222,
+      "output_tokens": 18,
+      "hit_rate": 0.04310344827586207,
+      "hit_rate_delta": 0.04310344827586207,
+      "basis": "reported",
+      "payload_bytes": 971
+    },
+    {
+      "request_id": "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0",
+      "session_key": "tool-router",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:18Z",
+      "source": "synthetic-example/tool-router",
+      "prompt_tokens": 232,
+      "cached_tokens": 10,
+      "miss_tokens": 222,
+      "output_tokens": 18,
+      "hit_rate": 0.04310344827586207,
+      "hit_rate_delta": 0.0,
+      "basis": "reported",
+      "payload_bytes": 971
+    },
+    {
+      "request_id": "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+      "session_key": "tool-router",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:19Z",
+      "source": "synthetic-example/tool-router",
+      "prompt_tokens": 232,
+      "cached_tokens": 10,
+      "miss_tokens": 222,
+      "output_tokens": 18,
+      "hit_rate": 0.04310344827586207,
+      "hit_rate_delta": 0.0,
+      "basis": "reported",
+      "payload_bytes": 971
+    },
+    {
+      "request_id": "66ccd3b7ad505bc3da57066dad1188d5f8a290b7570a10dec884c29a8721bcd3:0",
+      "session_key": "incident-refresh",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:20Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 26,
+      "cached_tokens": 0,
+      "miss_tokens": 26,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 139,
+      "ttft_ms": 180,
+      "total_ms": 850
+    },
+    {
+      "request_id": "f69039a3fb4196847695a5200304afcfb5ebcf58bdb36b17c1cf999b889ae375:0",
+      "session_key": "incident-refresh",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:21Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 51,
+      "cached_tokens": 26,
+      "miss_tokens": 25,
+      "output_tokens": 18,
+      "hit_rate": 0.5098039215686274,
+      "hit_rate_delta": 0.5098039215686274,
+      "basis": "reported",
+      "payload_bytes": 239,
+      "ttft_ms": 55,
+      "total_ms": 880
+    },
+    {
+      "request_id": "7c70667b93f0654eb97b7e2441df6584eabc8108db666676bf5d964f549afd64:0",
+      "session_key": "incident-refresh",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:22Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 75,
+      "cached_tokens": 51,
+      "miss_tokens": 24,
+      "output_tokens": 18,
+      "hit_rate": 0.68,
+      "hit_rate_delta": 0.17019607843137263,
+      "basis": "reported",
+      "payload_bytes": 334,
+      "ttft_ms": 50,
+      "total_ms": 910
+    },
+    {
+      "request_id": "4518d8bcf2a58fd911530641d014505b766fbd334d49087ad801c50166e4eb91:0",
+      "session_key": "incident-refresh",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:23Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 102,
+      "cached_tokens": 75,
+      "miss_tokens": 27,
+      "output_tokens": 18,
+      "hit_rate": 0.7352941176470589,
+      "hit_rate_delta": 0.05529411764705883,
+      "basis": "reported",
+      "payload_bytes": 443,
+      "ttft_ms": 48,
+      "total_ms": 940
+    },
+    {
+      "request_id": "34d528e7b0500d541f6ce0e12c2d1c7218bd5856f534088a0e8ef91f5258711b:0",
+      "session_key": "incident-refresh",
+      "sequence": 5,
+      "captured_at": "2026-12-01T09:00:24Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 48,
+      "cached_tokens": 7,
+      "miss_tokens": 41,
+      "output_tokens": 18,
+      "hit_rate": 0.14583333333333334,
+      "hit_rate_delta": -0.5894607843137255,
+      "basis": "reported",
+      "payload_bytes": 225,
+      "ttft_ms": 210,
+      "total_ms": 970
+    },
+    {
+      "request_id": "f73360a12a5f1f431fcf2f4bcf4104763325b79cf5d67781d486ef070c36b0e6:0",
+      "session_key": "incident-refresh",
+      "sequence": 6,
+      "captured_at": "2026-12-01T09:00:25Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 73,
+      "cached_tokens": 48,
+      "miss_tokens": 25,
+      "output_tokens": 18,
+      "hit_rate": 0.6575342465753424,
+      "hit_rate_delta": 0.5117009132420091,
+      "basis": "reported",
+      "payload_bytes": 325,
+      "ttft_ms": 60,
+      "total_ms": 1000
+    },
+    {
+      "request_id": "834d759cf88d1fbf5128bfa2f41f8d1d20ca96c611e49cfcfb1998de201c4af7:0",
+      "session_key": "incident-refresh",
+      "sequence": 7,
+      "captured_at": "2026-12-01T09:00:26Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 90,
+      "cached_tokens": 73,
+      "miss_tokens": 17,
+      "output_tokens": 18,
+      "hit_rate": 0.8111111111111111,
+      "hit_rate_delta": 0.1535768645357687,
+      "basis": "reported",
+      "payload_bytes": 393,
+      "ttft_ms": 55,
+      "total_ms": 1030
+    },
+    {
+      "request_id": "0e4a5a478b8aef5d6fa1346116722b757e3513e74e2ec5a09dd352fc72457aa6:0",
+      "session_key": "incident-append-only",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:27Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 26,
+      "cached_tokens": 0,
+      "miss_tokens": 26,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 139
+    },
+    {
+      "request_id": "4335704b62a9a724f0ec0fa0f72571d376f32ebad4c9b351b19ee675a9ed9f53:0",
+      "session_key": "incident-append-only",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:28Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 51,
+      "cached_tokens": 26,
+      "miss_tokens": 25,
+      "output_tokens": 18,
+      "hit_rate": 0.5098039215686274,
+      "hit_rate_delta": 0.5098039215686274,
+      "basis": "reported",
+      "payload_bytes": 239
+    },
+    {
+      "request_id": "86efdeb39ad49881cb1be9500c2c9863c06edd68b88cc2993669ab57967e5e12:0",
+      "session_key": "incident-append-only",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:29Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 75,
+      "cached_tokens": 51,
+      "miss_tokens": 24,
+      "output_tokens": 18,
+      "hit_rate": 0.68,
+      "hit_rate_delta": 0.17019607843137263,
+      "basis": "reported",
+      "payload_bytes": 334
+    },
+    {
+      "request_id": "1dd25db904db99e2adcdde6c064be66c10d68975eb46e4fee5a2c5126c223fba:0",
+      "session_key": "incident-append-only",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:30Z",
+      "source": "synthetic-example/incident-assistant",
+      "prompt_tokens": 102,
+      "cached_tokens": 75,
+      "miss_tokens": 27,
+      "output_tokens": 18,
+      "hit_rate": 0.7352941176470589,
+      "hit_rate_delta": 0.05529411764705883,
+      "basis": "reported",
+      "payload_bytes": 443
+    },
+    {
+      "request_id": "6ac851f74dceade744d4511815da0c64c2adc65986cc189dc351c6d4ad5ff4bf:0",
+      "session_key": "release-long-context",
+      "sequence": 1,
+      "captured_at": "2026-12-01T09:00:31Z",
+      "source": "synthetic-example/release-long-context",
+      "prompt_tokens": 380,
+      "cached_tokens": 0,
+      "miss_tokens": 380,
+      "output_tokens": 18,
+      "hit_rate": 0.0,
+      "basis": "reported",
+      "payload_bytes": 1555
+    },
+    {
+      "request_id": "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+      "session_key": "release-long-context",
+      "sequence": 2,
+      "captured_at": "2026-12-01T09:00:32Z",
+      "source": "synthetic-example/release-long-context",
+      "prompt_tokens": 380,
+      "cached_tokens": 194,
+      "miss_tokens": 186,
+      "output_tokens": 18,
+      "hit_rate": 0.5105263157894737,
+      "hit_rate_delta": 0.5105263157894737,
+      "basis": "reported",
+      "payload_bytes": 1555
+    },
+    {
+      "request_id": "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+      "session_key": "release-long-context",
+      "sequence": 3,
+      "captured_at": "2026-12-01T09:00:33Z",
+      "source": "synthetic-example/release-long-context",
+      "prompt_tokens": 380,
+      "cached_tokens": 194,
+      "miss_tokens": 186,
+      "output_tokens": 18,
+      "hit_rate": 0.5105263157894737,
+      "hit_rate_delta": 0.0,
+      "basis": "reported",
+      "payload_bytes": 1555
+    },
+    {
+      "request_id": "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+      "session_key": "release-long-context",
+      "sequence": 4,
+      "captured_at": "2026-12-01T09:00:34Z",
+      "source": "synthetic-example/release-long-context",
+      "prompt_tokens": 380,
+      "cached_tokens": 194,
+      "miss_tokens": 186,
+      "output_tokens": 18,
+      "hit_rate": 0.5105263157894737,
+      "hit_rate_delta": 0.0,
+      "basis": "reported",
+      "payload_bytes": 1555
+    }
+  ],
+  "prefix_reuse": {
+    "sessions": 8,
+    "request_pairs": 27,
+    "lcp_bytes": 4695,
+    "context_bytes": 15127,
+    "ratio": 0.31037218219078466,
+    "potential_lcp_bytes": 11595,
+    "potential_ratio": 0.7665102135254842,
+    "gain_bytes": 6900,
+    "recoverable_stable_bytes": 1204,
+    "sessions_with_prefix_cut": 3,
+    "by_session": [
+      {
+        "session_key": "tool-router",
+        "request_pairs": 3,
+        "lcp_bytes": 126,
+        "context_bytes": 2760,
+        "ratio": 0.04565217391304348,
+        "potential_lcp_bytes": 1257,
+        "gain_bytes": 1131
+      },
+      {
+        "session_key": "release-long-context",
+        "request_pairs": 3,
+        "lcp_bytes": 2267,
+        "context_bytes": 4428,
+        "ratio": 0.5119692863595302,
+        "potential_lcp_bytes": 4223,
+        "gain_bytes": 1956
+      },
+      {
+        "session_key": "user-memory",
+        "request_pairs": 3,
+        "lcp_bytes": 331,
+        "context_bytes": 1760,
+        "ratio": 0.18806818181818183,
+        "potential_lcp_bytes": 1393,
+        "gain_bytes": 1062
+      },
+      {
+        "session_key": "coding-time",
+        "request_pairs": 3,
+        "lcp_bytes": 320,
+        "context_bytes": 1575,
+        "ratio": 0.20317460317460317,
+        "potential_lcp_bytes": 1385,
+        "gain_bytes": 1065
+      },
+      {
+        "session_key": "account-context",
+        "request_pairs": 3,
+        "lcp_bytes": 63,
+        "context_bytes": 1158,
+        "ratio": 0.054404145077720206,
+        "potential_lcp_bytes": 882,
+        "gain_bytes": 819
+      },
+      {
+        "session_key": "support-policy",
+        "request_pairs": 3,
+        "lcp_bytes": 189,
+        "context_bytes": 1227,
+        "ratio": 0.15403422982885084,
+        "potential_lcp_bytes": 1056,
+        "gain_bytes": 867
+      },
+      {
+        "session_key": "incident-refresh",
+        "request_pairs": 6,
+        "lcp_bytes": 900,
+        "context_bytes": 1455,
+        "ratio": 0.6185567010309279,
+        "potential_lcp_bytes": 900,
+        "gain_bytes": 0
+      },
+      {
+        "session_key": "incident-append-only",
+        "request_pairs": 3,
+        "lcp_bytes": 499,
+        "context_bytes": 764,
+        "ratio": 0.6531413612565445,
+        "potential_lcp_bytes": 499,
+        "gain_bytes": 0
+      }
+    ],
+    "requests": [
+      {
+        "request_id": "2b6e88ce373d108f9553d8322abdb7d6fd7026ae365f2321e452233d3028f13b:0",
+        "session_key": "release-long-context",
+        "reusable_prefix_bytes": 756,
+        "potential_prefix_bytes": 1408,
+        "gain_bytes": 652,
+        "blocking_defect_ids": [
+          "defect-bdaacbcedef116ed4513913c"
+        ]
+      },
+      {
+        "request_id": "63c315c3a13be606a76ea4b19ed60e6b32c1a6bcc57f511a232a392d1faa9c53:0",
+        "session_key": "release-long-context",
+        "reusable_prefix_bytes": 756,
+        "potential_prefix_bytes": 1408,
+        "gain_bytes": 652,
+        "blocking_defect_ids": [
+          "defect-bdaacbcedef116ed4513913c"
+        ]
+      },
+      {
+        "request_id": "651d887e15002eac19ca499cb7b6b4bdd826e534e0a3716bec080b6dc09c81dc:0",
+        "session_key": "release-long-context",
+        "reusable_prefix_bytes": 755,
+        "potential_prefix_bytes": 1407,
+        "gain_bytes": 652,
+        "blocking_defect_ids": [
+          "defect-bdaacbcedef116ed4513913c"
+        ]
+      },
+      {
+        "request_id": "4d997450e4f1f7a5b7284f08c02f6cc96e5f43e1fcf863541bb3a6a39a2f1e49:0",
+        "session_key": "tool-router",
+        "reusable_prefix_bytes": 42,
+        "potential_prefix_bytes": 419,
+        "gain_bytes": 377,
+        "blocking_defect_ids": [
+          "defect-3b54ae102998810e37c34444"
+        ]
+      },
+      {
+        "request_id": "990e64e8a769267ef57d22234f53b2667cf1a0535b587036345218c3c1df28cd:0",
+        "session_key": "tool-router",
+        "reusable_prefix_bytes": 42,
+        "potential_prefix_bytes": 419,
+        "gain_bytes": 377,
+        "blocking_defect_ids": [
+          "defect-3b54ae102998810e37c34444"
+        ]
+      },
+      {
+        "request_id": "f39daabda792e70a0d96e8245063d7133ad34ee355a6b4e27218d3201cebf4e1:0",
+        "session_key": "tool-router",
+        "reusable_prefix_bytes": 42,
+        "potential_prefix_bytes": 419,
+        "gain_bytes": 377,
+        "blocking_defect_ids": [
+          "defect-3b54ae102998810e37c34444"
+        ]
+      },
+      {
+        "request_id": "4a04e0a4f5cd91135193cc0594a21b84def38aaa5488ca261b135ee004477aa7:0",
+        "session_key": "coding-time",
+        "reusable_prefix_bytes": 107,
+        "potential_prefix_bytes": 462,
+        "gain_bytes": 355,
+        "blocking_defect_ids": [
+          "defect-811e48fb99579b1cbd554e2f"
+        ]
+      },
+      {
+        "request_id": "56404b7c38faccecad9c445195f0e3525ea3ed6ba7c17b05979363cbc5349a6d:0",
+        "session_key": "coding-time",
+        "reusable_prefix_bytes": 108,
+        "potential_prefix_bytes": 463,
+        "gain_bytes": 355,
+        "blocking_defect_ids": [
+          "defect-811e48fb99579b1cbd554e2f"
+        ]
+      },
+      {
+        "request_id": "9e571cf9b30cdd94470e0a662074ceece8e0d13e4a1ef50f37ddcdbbff0d233d:0",
+        "session_key": "coding-time",
+        "reusable_prefix_bytes": 105,
+        "potential_prefix_bytes": 460,
+        "gain_bytes": 355,
+        "blocking_defect_ids": [
+          "defect-811e48fb99579b1cbd554e2f"
+        ]
+      },
+      {
+        "request_id": "184df10cfac1f05f036eca2d86abd3364c2bf19a6397de0abff80ab967a265d8:0",
+        "session_key": "user-memory",
+        "reusable_prefix_bytes": 118,
+        "potential_prefix_bytes": 472,
+        "gain_bytes": 354,
+        "blocking_defect_ids": [
+          "defect-cf6303933ddedcf2d14d875a"
+        ]
+      },
+      {
+        "request_id": "6270912541fe7131fa3cd6ac2fabb255954d3916a39011c17b989f7993ab12c3:0",
+        "session_key": "user-memory",
+        "reusable_prefix_bytes": 95,
+        "potential_prefix_bytes": 449,
+        "gain_bytes": 354,
+        "blocking_defect_ids": [
+          "defect-cf6303933ddedcf2d14d875a"
+        ]
+      },
+      {
+        "request_id": "e9b9f9e5589499cc4b444a9c023d13644bd1491338491befa83cd48821ddf6bc:0",
+        "session_key": "user-memory",
+        "reusable_prefix_bytes": 118,
+        "potential_prefix_bytes": 472,
+        "gain_bytes": 354,
+        "blocking_defect_ids": [
+          "defect-cf6303933ddedcf2d14d875a"
+        ]
+      },
+      {
+        "request_id": "125253ed25a9432711e6d0f13f1f7e87e6a0b8405e700a72a0b02353e38e7193:0",
+        "session_key": "support-policy",
+        "reusable_prefix_bytes": 63,
+        "potential_prefix_bytes": 352,
+        "gain_bytes": 289,
+        "blocking_defect_ids": [
+          "defect-3e38ec50184178a3e814dfc3"
+        ]
+      },
+      {
+        "request_id": "ac82836883fd3afb1a52ed83a62afa3866a2101b53783c6ef3ff1863f08ae420:0",
+        "session_key": "support-policy",
+        "reusable_prefix_bytes": 63,
+        "potential_prefix_bytes": 352,
+        "gain_bytes": 289,
+        "blocking_defect_ids": [
+          "defect-3e38ec50184178a3e814dfc3"
+        ]
+      },
+      {
+        "request_id": "e5a18a10a1847b8855f891df3066c2fec7577fbb0e5f38da5357d270b2c9a10d:0",
+        "session_key": "support-policy",
+        "reusable_prefix_bytes": 63,
+        "potential_prefix_bytes": 352,
+        "gain_bytes": 289,
+        "blocking_defect_ids": [
+          "defect-3e38ec50184178a3e814dfc3"
+        ]
+      },
+      {
+        "request_id": "3a9f68eb37276efd1e84d0666f580c70d893f2c43e120e6649850b34f759b669:0",
+        "session_key": "account-context",
+        "reusable_prefix_bytes": 21,
+        "potential_prefix_bytes": 294,
+        "gain_bytes": 273,
+        "blocking_defect_ids": [
+          "defect-4943324756b0dee1af960586"
+        ]
+      },
+      {
+        "request_id": "5c62effc309bac51b2df22dbf78d60d0a55d8ce61c3d5c7242998c2fed552625:0",
+        "session_key": "account-context",
+        "reusable_prefix_bytes": 21,
+        "potential_prefix_bytes": 294,
+        "gain_bytes": 273,
+        "blocking_defect_ids": [
+          "defect-4943324756b0dee1af960586"
+        ]
+      },
+      {
+        "request_id": "75f24f5c3283bcec371f86d8b9b0ed82f339513a92836a332611a112e81f4d08:0",
+        "session_key": "account-context",
+        "reusable_prefix_bytes": 21,
+        "potential_prefix_bytes": 294,
+        "gain_bytes": 273,
+        "blocking_defect_ids": [
+          "defect-4943324756b0dee1af960586"
+        ]
+      }
+    ],
+    "composition": {
+      "context_bytes": 15127,
+      "reusable_bytes": 4695,
+      "recoverable_bytes": 6900,
+      "new_content_bytes": 3532
+    }
+  }
+}

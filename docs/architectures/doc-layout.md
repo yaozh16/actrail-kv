@@ -1,6 +1,7 @@
 ```text
 README.md # 项目定位、核心能力、快速试用与文档入口
-examples/cases/README.md # 综合示例及最终 HTML 报告阅读导览
+examples/cases/README.md # 自然业务场景及 P1/X/P2 双格式报告阅读导览
+examples/cases/report.md # 综合示例生成的内嵌 SVG Markdown 诊断报告
 docs/ # 项目当前状态的文档
 ├── architecture/
 │   └── config-layout.md [x] # 递归业务配置、共享配置类型、默认值和必填条件

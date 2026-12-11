@@ -7,7 +7,7 @@ use anyhow::Result;
 
 use crate::locale::{namespace, LocaleModule, LocaleSnapshot};
 
-use super::format::{code, short_id, table_code};
+use super::format::{code, table_code};
 
 pub(super) fn render(
     output: &mut String,
@@ -64,8 +64,6 @@ pub(super) fn render(
         "| {} | {abandoned_bytes} B |\n",
         l.get("abandoned")?
     )?;
-
-    writeln!(output, "> {}\n", l.get("note")?)?;
 
     let common_prefix = common_key_prefix(reports.iter().map(|report| report.session_key.as_str()));
     let endpoints: BTreeSet<&str> = reports
@@ -258,8 +256,8 @@ fn render_events(
             } else {
                 "—"
             },
-            table_code(&short_id(&event.prev_request_id)),
-            table_code(&short_id(&event.next_request_id)),
+            format!("#{previous}"),
+            format!("#{next}"),
             event.lcp_units,
             event.lcp_bytes,
             event.retained_prefix_bytes,

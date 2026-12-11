@@ -2,6 +2,7 @@
 
 pub(in crate::diagnosis) mod locator;
 mod model;
+mod prefix;
 pub(in crate::diagnosis) mod variant;
 
 pub use locator::diagnose_template;

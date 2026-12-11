@@ -5,7 +5,6 @@
     <div class="pt-metric"><b>{{ metric.value }}</b>{{ metric.label }}</div>
   {% endfor %}
 </div>
-<p class="muted">{{ session.note }}</p>
 <p class="muted">{{ session.endpoints_label }} <code>{{ session.endpoints }}</code> · {{ session.models_label }} <code>{{ session.models }}</code>{% if let Some(message) = session.common_prefix_note %} · {{ message }}{% endif %}</p>
 {% if let Some(message) = session.no_refresh %}
   <p class="muted">{{ message }}</p>

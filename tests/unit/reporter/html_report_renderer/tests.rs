@@ -239,3 +239,56 @@ fn cyclic_prefix_view_returns_an_error_instead_of_hanging() {
     let error = render_html(&result).expect_err("cyclic prefix view must fail");
     assert!(error.to_string().contains("cycle"));
 }
+
+#[test]
+fn context_svg_preserves_evidence_and_escapes_request_content() {
+    let mut result = crate::result_loader::tests::fixture();
+    result.defects[0].mismatch.variants[0]
+        .representative
+        .excerpt = Some("<script>alert('中文')</script>&".into());
+    result.defects[0].recovered_stable.excerpt = "仍然相同的规范".into();
+    let html = render_html(&result).expect("render context comparison");
+    let svg = html
+        .split("<svg xmlns=")
+        .nth(1)
+        .expect("context SVG")
+        .split("</svg>")
+        .next()
+        .unwrap();
+    assert!(svg.contains("仍然相同的规范"));
+    assert!(svg.contains("&#60;script&#62;") || svg.contains("&lt;script&gt;"));
+    assert!(!svg.contains("<script>"));
+    assert!(svg.contains("marker-end=\"url(#arrow-"));
+}
+
+#[test]
+fn context_svg_keeps_long_context_ends_and_supports_older_analysis() {
+    let mut result = crate::result_loader::tests::fixture();
+    let older = render_html(&result).expect("older analysis");
+    assert!(older.contains("旧分析未记录前部正文"));
+    let content = "<前文开头>".to_string() + &"真实前部上下文。".repeat(50) + "<完整结尾>";
+    result.defects[0].mismatch.variants[0].representative.prefix =
+        Some(actrail_kv_artifacts::PrefixEvidence {
+            utf8_bytes: content.len(),
+            content,
+            sources: vec![],
+        });
+    result.defects[0].recovered_stable.excerpt =
+        "后文开头".to_string() + &"很长的稳定上下文。".repeat(50) + "后文结尾";
+    result.defects[0].recovered_stable.sources.clear();
+    let html = render_html(&result).expect("condensed context");
+    let svg = html
+        .split("<svg xmlns=")
+        .nth(1)
+        .unwrap()
+        .split("</svg>")
+        .next()
+        .unwrap();
+    assert!(svg.contains("&#60;完整结尾&#62;") || svg.contains("&lt;完整结尾&gt;"));
+    assert!(svg.contains("前文开头"));
+    assert!(svg.contains("后文开头"));
+    assert!(svg.contains("后文结尾"));
+    assert!(svg.matches("（省略 ").count() >= 2);
+    assert!(!svg.contains(">...</text>"));
+    assert!(html.contains("P1 · 前部上下文"));
+}

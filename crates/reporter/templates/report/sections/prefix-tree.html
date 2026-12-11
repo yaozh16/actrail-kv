@@ -5,7 +5,6 @@
     <div>{{ prefix_tree.dynamic_legend }}</div>
     <div>{{ prefix_tree.defect_legend }}</div>
     <div>{{ prefix_tree.support_legend }}</div>
-    <div>{{ prefix_tree.overview }}</div>
   </div>
   {% if prefix_tree.show_toc %}
     <table class="pt-toc">
@@ -21,7 +20,7 @@
       <tbody>
         {% for summary in prefix_tree.toc %}
           <tr>
-            <td><a href="#pt-{{ summary.id }}"><code>{{ summary.short_id }}…</code></a></td>
+            <td><a href="#pt-{{ summary.id }}"><code>{{ prefix_tree.template_header }} {{ summary.number }}</code></a></td>
             <td>{{ summary.members }}</td>
             <td>{{ summary.stable_bytes }}</td>
             <td>{{ summary.dynamic_nodes }}</td>
@@ -34,8 +33,7 @@
   {% for template in prefix_tree.templates %}
     <div class="pt-section" id="pt-{{ template.anchor }}">
       <div class="pt-head">
-        <h3>{{ prefix_tree.template_header }} {{ template.short_id }}…</h3>
-        <p class="pt-sub">{{ prefix_tree.full_id_label }} <code>{{ template.id }}</code></p>
+        <h3>{{ prefix_tree.template_header }} {{ template.number }}</h3>
         <p class="pt-sub">{{ template.members_summary }}</p>
       </div>
       <div class="pt-stats">
@@ -68,10 +66,8 @@
             <text x="{{ tick.x }}" y="172" text-anchor="middle" font-size="9" fill="#626567">{{ tick.index }}</text>
           {% endfor %}
         </svg>
-        <p class="pt-note">{{ prefix_tree.decay_note }}</p>
       {% endif %}
       <h4 class="pt-h">{{ prefix_tree.structure_title }}</h4>
-      <p class="pt-note">{{ prefix_tree.overview }}</p>
       <ol class="pt-nodes">
         {% for node in template.nodes %}
           {% include "report/sections/prefix-node.html" %}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="15" fill="#17202a" role="img" aria-labelledby="chart-title-{{ chart.id }} chart-desc-{{ chart.id }}" viewBox="0 0 {{ chart.width }} {{ chart.height }}" width="{{ chart.width }}" height="{{ chart.height }}">
+<title id="chart-title-{{ chart.id }}">{{ chart.title }}</title>
+<desc id="chart-desc-{{ chart.id }}">{{ chart.note }}</desc>
+<defs><marker id="arrow-{{ chart.id }}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#687786" /></marker></defs>
+{% for edge in chart.edges %}<path d="{{ edge }}" fill="none" stroke="#687786" stroke-width="2" marker-end="url(#arrow-{{ chart.id }})" />{% endfor %}
+{% for node in chart.prefixes %}{% include "report/sections/defects/node.svg" %}{% endfor %}
+{% for node in chart.rows %}{% include "report/sections/defects/node.svg" %}{% endfor %}
+{% let node = chart.stable %}{% include "report/sections/defects/node.svg" %}
+</svg>

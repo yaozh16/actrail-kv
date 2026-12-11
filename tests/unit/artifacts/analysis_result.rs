@@ -138,6 +138,7 @@ fn variant(
         fingerprint: fingerprint.into(),
         member_request_ids: members.iter().map(|value| (*value).into()).collect(),
         representative: VariantEvidence {
+            prefix: None,
             request_id: representative.into(),
             sources: vec![source.clone()],
             utf8_bytes: excerpt.map_or(0, str::len),

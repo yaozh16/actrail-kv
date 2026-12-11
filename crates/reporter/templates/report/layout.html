@@ -10,9 +10,10 @@
   </style>
 </head>
 <body>
+  <nav class="report-nav" aria-label="{{ report.document_title }}"></nav>
+  <main id="report-content">
   <h1>{{ report.document_title }}</h1>
   <p>{{ report.summary }}</p>
-  <p class="muted">{{ report.limitations }}</p>
   {% if let Some(prefix_reuse) = report.prefix_reuse %}
     {% include "report/sections/prefix-reuse.html" %}
   {% endif %}
@@ -30,5 +31,9 @@
   {% if let Some(prefix_tree) = report.prefix_tree %}
     {% include "report/sections/prefix-tree.html" %}
   {% endif %}
+  </main>
+  <script>
+{% include "report/navigation.js" %}
+  </script>
 </body>
 </html>
