@@ -5,36 +5,48 @@ Rust SDK 通过 C ABI 加载原生库。receiver 持续写入采集存储，anal
 
 ## 构建与交付
 
-构建需要系统 SQLite 开发包和 pkg-config。openEuler 使用 `dnf install sqlite-devel pkgconf-pkg-config`，Debian/Ubuntu 使用 `apt install libsqlite3-dev pkg-config`。运行环境需要提供 `libsqlite3.so.0`。
-
-receiver 和 analyzer 必须动态链接同一份 SQLite，以共享进程内文件锁和 WAL 共享内存状态。构建时保持 rusqlite 的 `bundled` 功能关闭，且不设置 `SQLITE3_STATIC=1`。分别静态嵌入 SQLite 会使同一进程中的连接无法协调锁状态，可能导致 SIGBUS 或数据库损坏。原理见 [SQLite 关于同一应用链接多份 SQLite 的说明](https://www.sqlite.org/howtocorrupt.html#multiple_copies_of_sqlite_linked_into_the_same_application)。
+在仓库根目录执行：
 
 ```bash
-cargo build --release \
-  -p actrail-kv-sdk-receiver \
-  -p actrail-kv-sdk-analyzer \
-  -p actrail-kv-sdk-reporter
+cargo build --release
 ```
 
-默认产物位于 `target/release/`：
+默认启用 NDJSON，不需要 SQLite 开发包或运行库。Linux SDK 产物位于 `target/release/`：
 
 | 文件 | 能力 |
 | --- | --- |
 | `libactrail_receiver.so` | 持久化采集 |
-| `libactrail_analyzer.so` | 按需分析及分析结果导出 |
-| `libactrail_reporter.so` | 内存报告渲染及报告导出 |
+| `libactrail_analyzer.so` | 分析及分析结果导出 |
+| `libactrail_reporter.so` | 报告渲染及报告导出 |
 
-宿主依赖 `crates/sdk/rust` 中的 `actrail-kv-sdk`，其依赖图不包含采集、分析或报告核心实现。C 类型和函数声明见 [actrail.h](../../../crates/sdk/native/contracts/include/actrail.h)。动态库按目标 Linux 架构和系统运行库环境构建，只加载受信任且遵守 ABI 的库。
+宿主使用 `crates/sdk/rust` 中的 `actrail-kv-sdk`，通过 C ABI 加载这些库。C 类型和函数声明见 [actrail.h](../../../crates/sdk/native/contracts/include/actrail.h)。
 
-验证动态库依赖和并发采集：
+### 编译后端选择
+
+| 需要的后端 | 给构建命令增加的参数 |
+| --- | --- |
+| NDJSON（默认） | 无 |
+| NDJSON 和 SQLite | `--features sqlite` |
+| 仅 SQLite | `--no-default-features --features sqlite` |
+| 无存储后端 | `--no-default-features` |
+
+`--no-default-features` 关闭默认启用的 NDJSON。无存储后端的构建仍可分析已有文件或渲染报告，打开存储会返回错误。已有配置中指定的后端不会随构建选项自动改写。
+
+构建 SQLite 插件需要系统开发包。openEuler 安装 `sqlite-devel` 和 `pkgconf-pkg-config`，Debian/Ubuntu 安装 `libsqlite3-dev` 和 `pkg-config`。启用 `sqlite` 后，构建会生成可用的 `libactrail_kv_storage_sqlite.so`。
+
+用 `-p` 选择单个 SDK crate 时，插件不会自动构建。需要 SQLite 时额外执行：
 
 ```bash
-readelf -d target/release/libactrail_receiver.so | grep libsqlite3
-readelf -d target/release/libactrail_analyzer.so | grep libsqlite3
-cargo test --release -p actrail-kv-sdk --test concurrency
+cargo build --release -p actrail-kv-storage-sqlite --features sqlite
 ```
 
-两个动态库都应列出 `libsqlite3.so.0`。并发测试通过真实动态库执行 800 次写入和 20 轮分析实例创建、扫描与关闭，并检查最终记录总数。
+### 插件部署
+
+SQLite 用户需交付 `libactrail_kv_storage_sqlite.so`，运行环境需提供系统 `libsqlite3.so.0`。将插件放在 SDK 动态库同目录即可。
+
+设置 `ACTRAIL_SQLITE_PLUGIN` 可指定插件路径。未设置时，加载器依次查找 SDK 动态库目录、可执行文件目录和系统库搜索路径。显式指定的路径加载失败时直接返回错误。
+
+只有打开 SQLite 存储时才加载插件。NDJSON 不触发加载。插件使用系统 SQLite 共享库，构建时保持 `bundled` 关闭，不设置 `SQLITE3_STATIC=1`。
 
 ## Rust 调用顺序
 
@@ -72,7 +84,7 @@ SdkOverrides {
 
 嵌套配置按字段覆盖，数组整体替换。类型由配置定义生成，字段名与配置文件一致。
 
-- receiver 使用 `[storage]`，默认 SQLite 数据库为配置基准目录下的 `captures.sqlite`。
+- receiver 使用 `[storage]`，默认写入配置基准目录下的 `captures/`。仅启用 SQLite 的构建默认写入 `captures.sqlite`。
 - analyzer 使用 `[analyzer]` 和 `[storage]`。显式配置 `analyzer.input` 时读取该 NDJSON 文件。`analyzer.output` 不触发 SDK 自动写文件。
 - reporter 使用 `[report]` 的格式与语言设置。直接渲染不使用 `report.input` 读取文件，也不使用 `report.output` 自动写文件。
 
@@ -95,9 +107,24 @@ SdkOverrides {
 停止宿主后替换兼容 `.so`，再重启。无需重新编译或链接宿主。ABI 主版本需匹配，分析产物 schema 也必须与 reporter 兼容。CLI 的文件生成与读取流程保持不变。
 
 ```bash
-cargo build --release --workspace
+cargo build --release
 cargo test --release -p actrail-kv-sdk --test native
 bash tests/end_to_end/sdk_upgrade.sh
 ```
 
 原生集成测试使用当前测试构建目录中的动态库，也可通过 `ACTRAIL_SDK_LIB_DIR` 指定库目录。升级测试使用两份按公开 C 头文件编译的测试库，验证同一宿主可执行文件哈希不变、兼容替换生效、不兼容版本及缺失符号被拒绝。
+
+### SQLite 验证
+
+启用 SQLite 后，检查动态依赖和存储行为：
+
+```bash
+cargo build --release --features sqlite
+readelf -d target/release/libactrail_kv_storage_sqlite.so | grep libsqlite3
+cargo test --release -p actrail-kv-sdk --features sqlite --test concurrency
+cargo test --release -p actrail-kv-storage-sqlite \
+  --features sqlite,ndjson --test backends --test capacity
+bash tests/end_to_end/sqlite_optional.sh
+```
+
+只有 SQLite 插件应依赖 `libsqlite3.so.0`，三个 SDK 原生库均不应依赖它。最后一个脚本验证缺少系统 SQLite 时，SDK 仍能加载并使用 NDJSON。

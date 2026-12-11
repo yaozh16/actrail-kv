@@ -66,7 +66,7 @@ Receiver 可以持续运行；Analyze 和 Report 可以按需执行，也可以�
 用仓库内置的最小请求语料生成第一份报告，复现上面的 Workspace 缺陷：
 
 ```bash
-cargo build --release --workspace --bins
+cargo build --release
 
 demo_output="$(mktemp -d)"
 
@@ -93,7 +93,11 @@ echo "$demo_output/report.md"
 target/release/actrail-kv-receiver
 ```
 
-四个命令默认共用 `~/.actrail/actrail-kv/settings.toml`，缺少的默认值会写回文件。可通过 `--config <path>` 共用另一份设置。默认监听 `127.0.0.1:8080` 并写入 SQLite，后续 Analyzer、Export 和 Report 可直接使用同一份设置。 [配置参考](docs/configuration.md#统一设置)
+四个命令默认共用 `~/.actrail/actrail-kv/settings.toml` （可通过 `--config <path>` 指定设置）
+
+默认监听 `127.0.0.1:8080` 并写入 NDJSON 目录 `captures/`，后续 Analyzer、Export 和 Report 可直接使用同一份设置。 
+
+[配置参考](docs/configuration.md#统一设置)
 
 将实际发往模型 API 的完整 JSON body 原样保存为 `request.json`，再提交到 `/requests`：
 
@@ -106,7 +110,10 @@ curl --fail-with-body \
   http://127.0.0.1:8080/requests
 ```
 
-`X-Actrail-Endpoint-Key` 告诉分析器哪些请求来自同一个逻辑入口。Agent、模型部署和真实 KV namespace 也可以作为可选分组维度，避免比较本来就不会共享缓存的请求。完整 Header 和落盘格式见 [Receiver 输入](docs/reference/receiver/input.md)与 [Receiver 输出](docs/reference/receiver/output.md)。
+`X-Actrail-Endpoint-Key` 告诉分析器哪些请求来自同一个逻辑入口。Agent、模型部署和真实 KV namespace 也可以作为可选分组维度，避免比较本来就不会共享缓存的请求。
+
+
+完整 Header 和落盘格式见 [Receiver 输入](docs/reference/receiver/input.md)与 [Receiver 输出](docs/reference/receiver/output.md)。
 
 积累一段时间的请求后，使用默认共享配置分析采集记录并生成报告：
 
@@ -140,8 +147,6 @@ target/release/actrail-kv-report
 | `confidence` | 模板支持度、重新对齐和证据完整度形成的置信程度 | 优先复核高置信问题，低置信问题结合原始请求判断 |
 | `score` 与 Top K | `blocked_stable_bytes × affected_count × confidence` 的统一排序 | 用于安排排查顺序，不作为 Token 或金额收益预测 |
 | Optimization Insight | 根据差异事实给出的调整方向 | 作为修改入口，实施前仍需确认语义和业务约束 |
-
-当前版本不读取模型服务的真实 KV 命中遥测。因此，报告指出的是有证据支持的结构问题，不会把它包装成已经发生的缓存 miss，也不会凭空换算 Token 或金额收益。优化前仍应由熟悉业务的人确认语义安全，并用线上指标验证实际收益。
 
 ## 当前可分析的请求
 

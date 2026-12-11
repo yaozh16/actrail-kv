@@ -101,22 +101,32 @@ actrail-kv/
 │   │   ├── lib.rs # ConfigFile 按 locator 读取、锁定并写回
 │   │   └── document.rs # 补齐缺项并保留用户值和注释
 │   │
-│   ├── storage/Cargo.toml [x] # 共享系统 SQLite，避免动态库各自嵌入独立锁状态
-│   ├── storage/src/ # 采集存储接口、后端配置和扫描筛选
-│   │   ├── lib.rs # CaptureStore、CaptureStream 和 StorageError
-│   │   ├── config.rs # 重导出独立存储配置契约
-│   │   ├── filter.rs # session 等值和 UTC 半开区间
-│   │   ├── runtime.rs # 有背压流式扫描与周期清理
-│   │   └── backends/
-│   │       ├── mod.rs # 工厂与只读、可写入口
-│   │       ├── sqlite/ # SQLite 事务、扫描和容量回收
-│   │       │   ├── mod.rs # WAL、索引查询、快照与到期清理
-│   │       │   └── capacity.rs # JSON 字节计数、迁移与最旧记录淘汰
-│   │       └── ndjson/
-│   │           ├── mod.rs # 写入、轮转、读取与回收
-│   │           ├── capacity.rs # 分段总字节计量与最旧分段淘汰
-│   │           ├── segments.rs # 分片名称、崩溃尾部修复和有界读取
-│   │           └── appender.rs # 并发安全、整行追加、独占与权限
+│   ├── storage/ # 采集存储接口和可选后端
+│   │   ├── Cargo.toml # NDJSON 与 SQLite 编译特性
+│   │   ├── src/
+│   │   │   ├── lib.rs # CaptureStore、CaptureStream 和 StorageError
+│   │   │   ├── config.rs # 共享存储配置契约
+│   │   │   ├── filter.rs # 会话与采集时间筛选
+│   │   │   ├── runtime.rs # 扫描背压与周期清理
+│   │   │   └── backends/
+│   │   │       ├── mod.rs # 后端选择与禁用后端错误
+│   │   │       ├── sqlite/ # SQLite 插件调用端
+│   │   │       │   ├── mod.rs # SQLite 后端初始化与存储接口适配
+│   │   │       │   ├── loader.rs # 插件加载、句柄生命周期与扫描回调
+│   │   │       │   └── abi.rs # 插件 C ABI 与消息契约
+│   │   │       └── ndjson/ # 文件存储后端
+│   │   │           ├── mod.rs # NDJSON 初始化、读写与回收
+│   │   │           ├── capacity.rs # 分段容量计量与淘汰
+│   │   │           ├── segments.rs # 分片命名、尾部恢复与读取
+│   │   │           └── appender.rs # 文件追加、锁与权限
+│   │   └── plugins/sqlite/ # 独立 SQLite 动态插件
+│   │       ├── Cargo.toml # 可选系统 SQLite 依赖
+│   │       └── src/
+│   │           ├── lib.rs # 插件 C ABI 入口
+│   │           ├── error.rs # SQLite 与公共存储错误适配
+│   │           └── store/
+│   │               ├── mod.rs # SQLite 事务、快照扫描与清理
+│   │               └── capacity.rs # 容量计量与事务内淘汰
 │   │
 │   ├── analyzer/src/ # 模板抽取与结构诊断核心
 │   │   ├── cache_metrics.rs # 每请求 KV 命中率：上游 usage 优先，缺失时按公共前缀估算
@@ -220,7 +230,11 @@ actrail-kv/
 ├── examples/
 │   ├── quickstart/
 │   │   └── requests.ndjson # 根 README 可直接分析的最小缺陷语料
-│   ├── cases/ # 真实语料回归 fixture（workspace/policy/json/insert/natural/session/context-refresh）
+│   ├── cases/ # 综合诊断示例
+│   │   ├── generate.py # 构造可复现的综合业务采集语料
+│   │   ├── requests.ndjson # 五类结构事实与会话刷新、正常追加的统一输入
+│   │   ├── run.sh # 默认配置分析并生成 HTML 和 Markdown 报告
+│   │   └── README.md # 单份报告的能力映射、运行说明和证据导览
 │   ├── analyze.config.example.toml # analyze 全字段 TOML 配置示例
 │   └── receiver.config.example.toml # receiver TOML 配置示例
 │
@@ -239,10 +253,17 @@ actrail-kv/
     │   ├── settings/ # 并发补全和保留用户值
     │   └── storage/ # 后端选择、轮转、筛选和清理
     │       ├── backends.rs # 时间保留期、扫描快照及轮转恢复
-    │       └── capacity.rs # 容量淘汰、超限拒写、后端覆盖与既有库迁移
-    ├── fixtures/sdk/abi_fixture.c # 按公开头文件实现的兼容升级测试库
+    │       ├── capacity.rs # 容量淘汰、超限拒写、后端覆盖与既有库迁移
+    │       ├── features.rs # 后端编译组合与读写行为
+    │       └── plugin_loading.rs # 插件缺失时的存储行为
+    ├── fixtures/
+    │   ├── sdk/abi_fixture.c # 按公开头文件实现的兼容升级测试库
+    │   └── storage/
+    │       ├── deny_sqlite.c # 系统 SQLite 缺失模拟
+    │       └── optional_sdk.py # 无 SQLite 环境下的 SDK 调用
     └── end_to_end/
         ├── sdk_upgrade.sh # 同一宿主替换库、ABI 与符号拒绝
+        ├── sqlite_optional.sh # SQLite 依赖与 NDJSON 独立运行验证
         ├── shared_settings.sh # 共享设置和默认路径的完整流程
         └── three_binaries.sh # 真实 receiver→analyze→report、确定性与 XSS 验收
 ```

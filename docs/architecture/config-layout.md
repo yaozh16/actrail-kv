@@ -4,8 +4,8 @@
 | `receiver.listen` | `string` | `String` | `"127.0.0.1:8080"` | 否 | receiver | HTTP 监听地址，必须为有效套接字地址，可由 --listen 覆盖 |
 | `receiver.max_payload_bytes` | `integer` | `usize` | `8388608` | 否 | receiver | 单次请求体字节上限，须大于零，可由 --max-payload-bytes 覆盖 |
 | `receiver.output` | `string` | `Option<PathBuf>` | 无 | 否 | receiver | 设置后使用单文件 NDJSON 输出，否则使用 storage，--output 可覆盖 |
-| `storage` | `table` | `StorageConfig` | SQLite 后端及各字段默认值 | 否 | storage | Receiver、Analyzer、Export 共用的采集存储设置 |
-| `storage.backend` | `string` | `StorageBackendKind`（enum） | `"sqlite"` | 否 | storage | 存储后端，可选 sqlite、ndjson |
+| `storage` | `table` | `StorageConfig` | NDJSON 后端及各字段默认值 | 否 | storage | Receiver、Analyzer、Export 共用的采集存储设置 |
+| `storage.backend` | `string` | `StorageBackendKind`（enum） | `"ndjson"`，仅启用 SQLite 时为 `"sqlite"` | 否 | storage | 存储后端，可选 sqlite、ndjson |
 | `storage.retention` | `table` | `Option<StorageRetentionConfig>` | 各字段默认值 | 否 | storage | 为所选后端提供默认保留期 |
 | `storage.retention.max_age_seconds` | `integer` | `u32` | `604800` | 否 | storage | 共享保留时长，单位秒，默认 7 天，0 表示关闭过期清理，后端专属值优先 |
 | `storage.retention.max_size_bytes` | `integer` | `NonZeroU64` | `268435456` | 否 | storage | 默认 256 MiB，须大于零，容量超限淘汰最旧数据；SQLite 按记录 JSON 字节计量，NDJSON 按托管分段字节计量 |

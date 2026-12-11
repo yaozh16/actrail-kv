@@ -16,7 +16,7 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$repo_dir"
-cargo build -q --release --workspace --bins >"$test_dir/build.log" 2>&1 || { tail -n 30 "$test_dir/build.log" >&2; exit 1; }
+cargo build -q --release --workspace >"$test_dir/build.log" 2>&1 || { tail -n 30 "$test_dir/build.log" >&2; exit 1; }
 
 settings="$test_dir/project/settings.toml"
 mkdir -p "$(dirname "$settings")"
@@ -42,12 +42,12 @@ python3 - "$settings" <<'PYTOML'
 import sys, tomllib
 with open(sys.argv[1], 'rb') as stream:
     settings = tomllib.load(stream)
-assert settings['storage']['backend'] == 'sqlite'
+assert settings['storage']['backend'] == 'ndjson'
 assert settings['receiver']['listen'] == '127.0.0.1:8080'
 assert 'analyzer' not in settings
 PYTOML
 
-test -f "$test_dir/project/captures.sqlite"
+test -d "$test_dir/project/captures"
 
 for session in selected other; do
   response=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \

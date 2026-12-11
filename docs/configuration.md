@@ -7,7 +7,7 @@ Receiver、Analyzer、Export 和 Report 共用 `~/.actrail/actrail-kv/settings.t
 
 - 缺少文件或字段时，命令将本次所需的默认值写回，保留已有值和其他命令的段。无效 TOML 或正在使用的配置字段无效时会报错，并保留原文件。
 - 显式 CLI 参数优先于设置文件，并只对当前调用生效。文件内的相对路径从设置文件目录解析，CLI 路径从当前目录解析。
-- 默认数据库与产物位于设置文件目录。Receiver 写入 `captures.sqlite`，Analyzer 生成 `analysis.json`，Export 生成 `exported.ndjson`，Report 生成 `report.html` 与 `report.md`。
+- 默认采集目录与产物位于设置文件目录。Receiver 写入 `captures/`，Analyzer 生成 `analysis.json`，Export 生成 `exported.ndjson`，Report 生成 `report.html` 与 `report.md`。
 
 例如，可以先写一份只包含需要调整的设置，其余字段由各命令补齐。
 
@@ -16,7 +16,7 @@ Receiver、Analyzer、Export 和 Report 共用 `~/.actrail/actrail-kv/settings.t
 listen = "127.0.0.1:8080"
 
 [storage]
-backend = "sqlite"
+backend = "ndjson"
 
 [analyzer]
 output = "analysis.json"
@@ -119,11 +119,11 @@ actrail-kv-report --config settings.toml
 
 ## 采集存储
 
-Receiver、Analyzer 与 Export 读取统一设置中的 `storage`。`storage.backend` 选择后端，`storage.backends` 保存各后端的参数。默认后端是 SQLite。下面的配置可合并到同一份 `settings.toml`。
+Receiver、Analyzer 与 Export 读取统一设置中的 `storage`。`storage.backend` 选择后端，`storage.backends` 保存各后端的参数。默认使用 NDJSON。仅包含 SQLite 的构建默认使用 SQLite。后端的可用性由[编译选项](reference/sdk/index.md#编译后端选择)决定。下面的配置可合并到同一份 `settings.toml`。
 
 ```toml
 [storage]
-backend = "sqlite"
+backend = "ndjson"
 
 [storage.retention]
 max_age_seconds = 604800
@@ -148,7 +148,9 @@ cleanup_interval_seconds = 60
 max_segments_per_cleanup = 128
 ```
 
-切换到 NDJSON 时，将 `storage.backend` 改为 `ndjson` 并重启 Receiver。`storage.backends.ndjson` 下的 `segment_seconds` 和 `max_segment_bytes` 可以省略，默认值如上。托管后端自行创建 NDJSON 目录，按 UTC 时间窗口及大小轮转。单条记录大于分段大小上限时独占一个分片，但仍须满足总容量上限。
+切换后端时，修改 `storage.backend` 并重启 Receiver。使用 SQLite 前需完成[插件部署](reference/sdk/index.md#插件部署)。
+
+`storage.backends.ndjson` 下的 `segment_seconds` 和 `max_segment_bytes` 可以省略，默认值如上。托管后端自行创建 NDJSON 目录，按 UTC 时间窗口及大小轮转。单条记录大于分段大小上限时独占一个分片，但仍须满足总容量上限。
 
 `storage.retention.max_age_seconds` 定义公共的默认保留期限。每个后端可通过自己的 `retention.max_age_seconds` 覆盖。上例中 SQLite 保留 14 天，NDJSON 继承外层的 7 天。共享保留时长默认 `604800` 秒，即 7 天。后端未设置保留时长时继承共享值，显式设为 `0` 时关闭按时间清理，容量限制仍然生效。已有配置中的 `0` 会保留，启用清理需将其改为正数。
 

@@ -148,7 +148,7 @@ build_all() {
   [ "$need" = "0" ] && { log "二进制已存在，跳过编译（FORCE_BUILD=1 可强制）"; return 0; }
   log "编译 release（agent-cassette + actrail-kv）"
   (cd "$CASSETTE_REPO" && cargo build --release -p agent-cassette)
-  (cd "$ACTRAIL_REPO" && cargo build --release --workspace --bins)
+  (cd "$ACTRAIL_REPO" && cargo build --release --workspace)
   ok "编译完成"
 }
 

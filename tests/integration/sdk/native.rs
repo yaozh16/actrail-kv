@@ -49,7 +49,7 @@ fn persistent_capture_to_memory_reports_and_explicit_export() {
             .unwrap();
         assert!(receipt.captured_at.ends_with('Z'));
     }
-    assert!(directory.path().join("captures.sqlite").exists());
+    assert!(directory.path().join("captures").exists());
     // 保持 receiver 存活，让按需 analyzer 读取已提交存储。
     let mut analyzer =
         AnalyzerFactory::create(config("analyzer", directory.path(), settings)).unwrap();
@@ -118,8 +118,8 @@ fn persistent_capture_to_memory_reports_and_explicit_export() {
     assert!(!directory.path().join("analysis.json").exists());
     assert!(!directory.path().join("report.html").exists());
 
-    assert!(output.export("captures.sqlite").is_err());
-    assert!(english.export("captures.sqlite").is_err());
+    assert!(output.export("captures").is_err());
+    assert!(english.export("captures").is_err());
     output.export("analysis.json").unwrap();
     english.export("report.html").unwrap();
     both.export_format("report.md", ReportFormat::Markdown)

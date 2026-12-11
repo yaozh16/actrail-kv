@@ -1,101 +1,70 @@
-//! 用 examples/cases 下真实语料做回归：默认阈值应检出对应缺陷，session 诊断非空。
+//! 验证综合业务案例在默认预算下覆盖全部结构事实、会话刷新及两种缓存指标来源。
 
 use std::fs::File;
 use std::io::BufReader;
 use std::path::PathBuf;
 
 use actrail_kv_analyzer::run::{analyze_reader, AnalyzeConfig};
-use actrail_kv_artifacts::{AnalysisResult, DefectFactKind};
+use actrail_kv_artifacts::{CacheMetricBasis, DefectFactKind};
 
-fn fixture(name: &str) -> AnalysisResult {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../examples/cases")
-        .join(format!("{name}.ndjson"));
-    analyze_reader(
-        BufReader::new(File::open(path).expect("fixture exists")),
-        AnalyzeConfig {
-            template: actrail_kv_analyzer::config::TemplateConfig {
-                max_alignment_cells: 300_000_000,
-                max_total_alignment_cells: 8_000_000_000,
-                ..Default::default()
-            },
-
-            ..AnalyzeConfig::default()
-        },
+#[test]
+fn diagnostic_case_exposes_core_diagnostics_with_default_options() {
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/cases/requests.ndjson");
+    let result = analyze_reader(
+        BufReader::new(File::open(path).expect("case exists")),
+        AnalyzeConfig::default(),
     )
-    .expect("analysis succeeds")
-}
+    .expect("analysis succeeds");
 
-fn has_fact(result: &AnalysisResult, kind: DefectFactKind) -> bool {
-    result
-        .defects
-        .iter()
-        .flat_map(|defect| &defect.mismatch.facts)
-        .any(|fact| fact.kind == kind)
-}
+    assert_eq!(result.run.analyzed_records, 31);
+    assert!(result.run.skipped_records.is_empty());
+    // 每个业务组件都必须产生对应证据，不能由其他组件偶然满足事实覆盖。
+    for (agent, kind) in [
+        ("coding-workspace", DefectFactKind::ContentVariation),
+        ("support-policy", DefectFactKind::FixedVariants),
+        ("account-context", DefectFactKind::StructuredDataEquivalent),
+        ("knowledge-search", DefectFactKind::InsertionDeletion),
+        ("tool-router", DefectFactKind::Reorder),
+    ] {
+        assert!(
+            result.defects.iter().any(|defect| {
+                defect.comparison_group.agent_key.as_deref() == Some(agent)
+                    && defect.mismatch.facts.iter().any(|fact| fact.kind == kind)
+            }),
+            "missing {kind:?} for {agent}"
+        );
+    }
+    assert!(result.top_k.len() >= 5);
+    assert!(result.templates.iter().any(|template| template
+        .prefix_view
+        .as_ref()
+        .is_some_and(|view| !view.nodes.is_empty())));
 
-#[test]
-fn workspace_fixture_detects_content_variation() {
-    let result = fixture("workspace");
-    assert!(!result.defects.is_empty(), "result={result:#?}");
-    assert!(has_fact(&result, DefectFactKind::ContentVariation));
-}
-
-#[test]
-fn policy_fixture_detects_fixed_variants() {
-    let result = fixture("policy");
-    assert!(!result.defects.is_empty(), "result={result:#?}");
-    assert!(has_fact(&result, DefectFactKind::FixedVariants));
-}
-
-#[test]
-fn json_fixture_reports_content_defect() {
-    let result = fixture("json");
-    assert!(!result.defects.is_empty(), "result={result:#?}");
-    assert!(
-        has_fact(&result, DefectFactKind::ContentVariation)
-            || has_fact(&result, DefectFactKind::StructuredDataEquivalent)
-    );
-}
-
-#[test]
-fn insert_fixture_reports_a_defect() {
-    let result = fixture("insert");
-    assert!(!result.defects.is_empty(), "result={result:#?}");
-}
-
-#[test]
-fn natural_fixture_analyzes_without_regression() {
-    let result = fixture("natural");
-    assert!(result.run.analyzed_records >= 3);
-}
-
-#[test]
-fn session_fixture_reports_prefix_switch_evidence() {
-    let result = fixture("session");
-    assert!(!result.session_reports.is_empty(), "result={result:#?}");
-    assert!(result
-        .session_reports
-        .iter()
-        .flat_map(|report| &report.events)
-        .any(|event| event.lcp_units > 0));
-}
-
-#[test]
-fn context_refresh_fixture_reports_one_warning_and_clean_session() {
-    let result = fixture("session-context-refresh");
     let refresh = result
         .session_reports
         .iter()
-        .find(|report| report.session_key == "demo-context-refresh")
+        .find(|report| report.session_key == "incident-refresh")
         .expect("refresh session");
     let clean = result
         .session_reports
         .iter()
-        .find(|report| report.session_key == "demo-append-only")
-        .expect("append-only session");
-
+        .find(|report| report.session_key == "incident-append-only")
+        .expect("append session");
     assert_eq!(refresh.context_refresh_count, 1);
-    assert_eq!(refresh.total_abandoned_prefix_bytes, 4);
+    assert!(refresh.total_abandoned_prefix_bytes > 0);
     assert_eq!(clean.context_refresh_count, 0);
+    let reuse = result.prefix_reuse.as_ref().expect("structural reuse");
+    assert!(reuse.potential_ratio > reuse.ratio);
+    assert!(result
+        .cache_metrics
+        .iter()
+        .any(
+            |metric| matches!(metric.basis, CacheMetricBasis::Reported) && metric.ttft_ms.is_some()
+        ));
+    assert!(result
+        .cache_metrics
+        .iter()
+        .any(|metric| matches!(metric.basis, CacheMetricBasis::Estimated)
+            && metric.prompt_tokens.is_none()));
 }

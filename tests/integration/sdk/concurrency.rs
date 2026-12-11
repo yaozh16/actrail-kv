@@ -18,7 +18,7 @@ fn config(component: &str, directory: &Path) -> SdkConfig {
     SdkConfig {
         library_path: library_dir.join(format!("libactrail_{component}.so")),
         base_dir: directory.to_path_buf(),
-        config_toml: Some(String::new()),
+        config_toml: Some("[storage]\nbackend = \"sqlite\"\n".into()),
         overrides: Default::default(),
     }
 }

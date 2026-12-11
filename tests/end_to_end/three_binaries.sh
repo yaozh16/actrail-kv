@@ -17,7 +17,7 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$repo_dir"
-cargo build -q --release --workspace --bins >"$test_dir/build.log" 2>&1 || { tail -n 30 "$test_dir/build.log" >&2; exit 1; }
+cargo build -q --release --workspace >"$test_dir/build.log" 2>&1 || { tail -n 30 "$test_dir/build.log" >&2; exit 1; }
 
 "${CARGO_TARGET_DIR:-target}/release/actrail-kv-receiver" --config "$settings_file" \
   --listen 127.0.0.1:0 \

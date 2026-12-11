@@ -1,5 +1,6 @@
 ```text
 README.md # 项目定位、核心能力、快速试用与文档入口
+examples/cases/README.md # 综合示例及最终 HTML 报告阅读导览
 docs/ # 项目当前状态的文档
 ├── architecture/
 │   └── config-layout.md [x] # 递归业务配置、共享配置类型、默认值和必填条件
@@ -13,7 +14,7 @@ docs/ # 项目当前状态的文档
 ├── reference/ # 公共接口和产物契约
 │   ├── index.md # 命令接口入口
 │   ├── sdk/ [x] # 原生动态库与 Rust SDK 使用说明
-│   │   └── index.md [x] # 构建与共享 SQLite 依赖、内存数据流、默认文件与内存配置、所有权与独立升级
+│   │   └── index.md [x] # SDK 构建、部署、调用与升级
 │   ├── receiver/ # HTTP 上报协议和采集记录格式
 │   ├── analyze/ # 分析语料、筛选和 analysis.json 格式
 │   └── report/ # 分析结果输入、配置默认值与双格式报告
@@ -31,7 +32,7 @@ docs/ # 项目当前状态的文档
     ├── receiver/ [x] # 0.2.0 通道拆分设计
     │   └── index.md [x] # HTTP 与 SDK 共享的采集服务
     ├── storage/ # Receiver、Analyzer 和 Export 的共享存储
-    │   └── index.md # 接口、工厂、共享 SQLite 锁状态、读取边界、时间与容量保留
+    │   └── index.md # 存储接口、后端初始化、读取与保留策略
     └── analyze/ # actrail-kv-analyze 专属设计
         └── pipeline.md # 输入投影、模板抽取与诊断流水线
 ```

@@ -35,8 +35,8 @@ fn overrides() -> SdkOverrides {
                 ..Default::default()
             }),
             backends: Some(StorageBackendConfigsOverrides {
-                sqlite: Some(SqliteConfigOverrides {
-                    path: Some("override.sqlite".into()),
+                ndjson: Some(NdjsonConfigOverrides {
+                    directory: Some("override-captures".into()),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -85,14 +85,14 @@ fn default_file_and_typed_overrides() {
         .close()
         .unwrap();
     assert!(settings.exists());
-    assert!(settings_dir.join("captures.sqlite").exists());
+    assert!(settings_dir.join("captures").exists());
     std::fs::write(
         &settings,
         r#"
 [storage.retention]
 max_size_bytes = 2097152
-[storage.backends.sqlite]
-path = "base.sqlite"
+[storage.backends.ndjson]
+directory = "base-captures"
 [analyzer.selection]
 session_keys = ["excluded"]
 last_n = 1
@@ -136,8 +136,8 @@ locale = "en-US"
         Err(SdkError::Operation { status: 4, .. })
     ));
     receiver.close().unwrap();
-    assert!(settings_dir.join("override.sqlite").exists());
-    assert!(!output.path().join("override.sqlite").exists());
+    assert!(settings_dir.join("override-captures").exists());
+    assert!(!output.path().join("override-captures").exists());
 
     let mut analyzer =
         AnalyzerFactory::create(config("analyzer", output.path(), overrides())).unwrap();
@@ -181,8 +181,8 @@ locale = "en-US"
     );
     from_file.close().unwrap();
     let saved = std::fs::read_to_string(settings).unwrap();
-    assert!(saved.contains("base.sqlite"));
-    assert!(!saved.contains("override.sqlite"));
+    assert!(saved.contains("base-captures"));
+    assert!(!saved.contains("override-captures"));
     assert!(saved.contains("last_n = 1"));
     assert!(saved.contains("excluded"));
     assert!(saved.contains("max_size_bytes = 2097152"));
