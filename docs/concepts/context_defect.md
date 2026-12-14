@@ -3,26 +3,9 @@
 
 ## 对比对象
 
-分析器不会把所有请求互相比较，而是先按以下 key 分组：
+分析器在固定时间窗口内按逻辑入口、模型或部署、上下文结构分组。可选的 Agent 和 KV namespace 也参与分组。已知不同缓存空间的请求应分别填写对应的 namespace，避免把无法共享缓存的请求放在一起。
 
-```text
-comparison_group_key =
-  time_window
-  + endpoint_key
-  + model_or_deployment_key
-  + context_schema_key
-  + agent_key（可选）
-```
-
-- `time_window`：同一个分析时间窗口，例如同一小时或以当前请求为中心的最近 X 分钟。
-- `endpoint_key`：同一个 LLM endpoint 或逻辑路由；不同 endpoint 不共享同一比较组。
-- `model_or_deployment_key`：同一个模型或模型部署，避免比较不会共享 KV 空间的请求。
-- `context_schema_key`：同一种模型可见请求组织方式，例如相同 payload 结构和 adapter revision。
-- `agent_key`：可选维度。启用该维度时，缺失值归入独立的 `unknown` 组，不与已知 Agent 混合；未启用时从 group key 中移除。
-
-只有 group key 相同的请求才会继续抽取模板并相互比较。tool 集合只与 tool 集合对齐，message 序列只与 message 序列对齐，同一逻辑 tool 只与对应 tool 比较。
-
-request ID、trace ID、session ID、tenant、用户输入和其他高频变化值不能默认进入 group key，否则会把本应共同分析的请求提前拆散。若上游存在真实的 KV 隔离 namespace，应将该 namespace 作为额外的必选 key。
+只有同组请求才会继续抽取[请求模板](template.md)。工具与工具对齐，消息与消息对齐。分组使用 `comparison.endpoint_key`，记录来源 `source` 仅用于追踪。完整规则见[分析输入](../reference/analyze/input.md)。
 
 ## 缺陷判定
 
@@ -48,4 +31,8 @@ request ID、trace ID、session ID、tenant、用户输入和其他高频变化�
 | 差异不进入模型上下文 | 只有 temperature、trace metadata 或 HTTP 外层 JSON 格式不同 | 模型可见内容没有变化 | 无 | 否 |
 | 内容看似相似，但无法可靠对应 | 重复工具身份、歧义 block 或只有文本相似度 | 无法证明同一位置、同一元素或稳定 `P2` | 不给出结构归因 | 否 |
 
-模板和槽位见[请求模板](template.md)，报告字段见 [Analyze 输出](../reference/analyze/output.md)。
+## 从证据到修改
+
+在[综合示例](../../examples/cases/README.md)中，先用报告的位置找到生成对应内容的代码，再核对变化是否符合业务要求。例如，两个实例分别使用 7 天和 15 天退货规则时，先确认它们是否适用同一政策。只有确属版本漂移才应统一模板。
+
+修改后用同类请求重新分析，检查原有差异及后续稳定内容，再对照[上游缓存用量](prefix_reuse.md)验证效果。评分细节见[分析结果](../reference/analyze/output.md)。

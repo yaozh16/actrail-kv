@@ -1,7 +1,11 @@
 <!-- 本文件说明 actrail-kv 自身的部署和外部供给方接入方式。 -->
 # actrail-kv 部署指南
 
-## 组件边界
+## 选择接入方式
+
+已有[标准 NDJSON 记录](../reference/analyze/input.md)时，可以跳过接收服务，按[快速开始](../../README.md#快速开始)替换输入路径。需要在宿主进程中调用时，参见[原生动态库与 Rust SDK](../reference/sdk/index.md)。
+
+持续采集时，请将 Receiver 限制在受控网络内。请求、分析结果和报告都可能包含代码、对话及工具参数。为采集记录设置[保留期限](../configuration.md#采集存储)，对导出文件和报告另行控制访问与清理。
 
 观测组件、代理网关和其他数据供给方可分别向 `actrail-kv-receiver` 上报。Receiver 定义统一的 [HTTP 接收协议](../reference/receiver/input.md)。供给方负责把采集结果转换成该协议，并按各自项目文档配置采集和上报。
 
@@ -13,7 +17,7 @@
 cargo build --release --workspace --bins
 ```
 
-启动 Receiver。默认监听 `127.0.0.1:8080`，设置和 SQLite 数据库位于 `~/.actrail/actrail-kv/`。
+启动 Receiver。默认监听 `127.0.0.1:8080`，四个命令共用 `~/.actrail/actrail-kv/settings.toml`。默认构建将 NDJSON 写入设置目录下的 `captures/`。仅启用 SQLite 后端的构建默认使用 SQLite。
 
 ```bash
 target/release/actrail-kv-receiver
@@ -35,6 +39,19 @@ curl --fail-with-body \
 ```
 
 Receiver 返回 HTTP `202` 表示成功记录请求。响应状态、元数据和可选用量字段见[接收协议](../reference/receiver/input.md)。
+
+单条请求只能验证接收。要诊断跨请求差异，请将实际发送的完整模型请求体保存为 `request.json`，对同一入口的多条请求分别执行以下命令。
+
+```bash
+curl --fail-with-body \
+  -H 'Content-Type: application/json' \
+  -H 'X-Actrail-Endpoint-Key: llm-primary' \
+  -H 'X-Actrail-Agent-Key: coding-agent' \
+  --data-binary @request.json \
+  http://127.0.0.1:8080/requests
+```
+
+分析多轮会话时，按实际会话传入 `X-Actrail-Session-Key`。要核对缓存命中率，还需按接收协议附加上游响应的用量数据。
 
 ## 分析和报告
 

@@ -1,7 +1,7 @@
 <!-- 本文件定义 actrail-kv-report 的 HTML 与 GFM Markdown 双产物契约。 -->
 # Report 输出
 
-`actrail-kv-report` 从同一份 `analysis.json` 生成 HTML 和/或纯 GFM Markdown：
+`actrail-kv-report` 从同一份 `analysis.json` 生成 HTML 和 GFM Markdown，可按需选择格式。
 
 | `--format` | 产物 |
 |---|---|
@@ -10,7 +10,10 @@
 | `md` | 仅写入 `--output` 指定的 Markdown 路径 |
 
 默认双份模式会把 `.html`、`.md` 或无后缀输出路径归一化为同一基础路径。HTML 是单文件、
-无脚本静态页面；Markdown 不嵌入 HTML、CSS、SVG 或 JavaScript。
+无脚本静态页面。两种格式都在有对比证据的缺陷详情中内嵌 SVG，展示请求之间的变化和后续相同内容。
+部分 Markdown 阅读器会过滤内嵌 SVG。若看不到图，请用浏览器打开 HTML 报告。
+
+首次阅读时，从 Top K 选择一项，先核对所属会话或 Agent，再查看差异位置与建议。可对照[综合示例](../../../examples/cases/README.md)理解受影响请求数。
 
 `--locale` 默认 `zh-CN`，首期支持 `zh-CN`、`en-US`。一次导出固定一个 locale 快照，
 HTML 与 Markdown 使用相同语言。HTML 的 `lang` 属性随 locale 变化。

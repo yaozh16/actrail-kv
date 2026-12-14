@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="15" fill="#17202a" role="img" aria-labelledby="chart-title-defect-3e38ec50184178a3e814dfc3 chart-desc-defect-3e38ec50184178a3e814dfc3" viewBox="0 0 700 698" width="700" height="698">
+<title id="chart-title-defect-3e38ec50184178a3e814dfc3">真实请求上下文对比</title>
+<desc id="chart-desc-defect-3e38ec50184178a3e814dfc3">从上到下：前部上下文 → 各请求的变化内容 → 后续相同上下文。</desc>
+<defs><marker id="arrow-defect-3e38ec50184178a3e814dfc3" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#687786" /></marker></defs>
+<path d="M350 162 C350 202 170 202 170 242" fill="none" stroke="#687786" stroke-width="2" marker-end="url(#arrow-defect-3e38ec50184178a3e814dfc3)" /><path d="M170 360 C170 400 350 400 350 440" fill="none" stroke="#687786" stroke-width="2" marker-end="url(#arrow-defect-3e38ec50184178a3e814dfc3)" /><path d="M350 162 C350 202 500 202 500 242" fill="none" stroke="#687786" stroke-width="2" marker-end="url(#arrow-defect-3e38ec50184178a3e814dfc3)" /><path d="M500 360 C500 400 350 400 350 440" fill="none" stroke="#687786" stroke-width="2" marker-end="url(#arrow-defect-3e38ec50184178a3e814dfc3)" />
+<g transform="translate(200 20)">
+  <rect width="300" height="142" rx="8" fill="#e7f1fa" stroke="#8595a5" />
+  <text x="13" y="24" font-weight="600">P1 · 前部上下文</text>
+  <g transform="translate(13 0)">
+    <rect x="0" y="40" width="72" height="21" rx="5" fill="#d9e8ff" />
+    <text x="8" y="55" font-size="13" font-family="monospace" xml:space="preserve">system</text>
+    <text x="0" y="79" font-size="13" font-family="monospace" xml:space="preserve">你是订单客服助手。</text>
+    <text x="0" y="103" font-size="13" font-family="monospace" xml:space="preserve">退货规则：</text>
+  </g>
+</g>
+<g transform="translate(20 242)">
+  <rect width="300" height="118" rx="8" fill="#fff0ef" stroke="#8595a5" />
+  <text x="13" y="24" font-weight="600">X1</text>
+  <rect x="45" y="9" width="122" height="20" rx="5" fill="#f8d8d4" />
+  <text x="51" y="23" font-size="11" font-family="monospace" fill="#843c36">2/4 请求 · 50.0%</text>
+  <g transform="translate(13 0)">
+    <rect x="0" y="40" width="72" height="21" rx="5" fill="#d9e8ff" />
+    <text x="8" y="55" font-size="13" font-family="monospace" xml:space="preserve">system</text>
+    <text x="0" y="79" font-size="13" font-family="monospace" xml:space="preserve">十五</text>
+  </g>
+</g>
+<g transform="translate(350 242)">
+  <rect width="300" height="118" rx="8" fill="#fff0ef" stroke="#8595a5" />
+  <text x="13" y="24" font-weight="600">X2</text>
+  <rect x="45" y="9" width="122" height="20" rx="5" fill="#f8d8d4" />
+  <text x="51" y="23" font-size="11" font-family="monospace" fill="#843c36">2/4 请求 · 50.0%</text>
+  <g transform="translate(13 0)">
+    <rect x="0" y="40" width="72" height="21" rx="5" fill="#d9e8ff" />
+    <text x="8" y="55" font-size="13" font-family="monospace" xml:space="preserve">system</text>
+    <text x="0" y="79" font-size="13" font-family="monospace" xml:space="preserve">七</text>
+  </g>
+</g>
+<g transform="translate(200 440)">
+  <rect width="300" height="238" rx="8" fill="#fff6df" stroke="#8595a5" />
+  <text x="13" y="24" font-weight="600">P2 · 相同但被阻断</text>
+  <g transform="translate(13 0)">
+    <rect x="0" y="40" width="72" height="21" rx="5" fill="#d9e8ff" />
+    <text x="8" y="55" font-size="13" font-family="monospace" xml:space="preserve">system</text>
+    <text x="0" y="79" font-size="13" font-family="monospace" xml:space="preserve">天内支持退货。</text>
+    <text x="0" y="103" font-size="13" font-family="monospace" xml:space="preserve">先核对订单状态和商品类型，再解释适用</text>
+    <text x="0" y="127" font-size="13" font-family="monospace" xml:space="preserve">条款。退款金额以订单实付为准。遇到条</text>
+    <text x="0" y="151" font-size="13" font-family="monospace" xml:space="preserve">款冲突应转交人工审核，不得擅自承诺赔</text>
+    <text x="0" y="175" font-size="13" font-family="monospace" xml:space="preserve">付。答复需要包含判断依据、所需材料和</text>
+    <text x="0" y="199" font-size="13" font-family="monospace" xml:space="preserve">下一步操作，不暴露其他客户的信息。</text>
+  </g>
+</g>
+</svg>

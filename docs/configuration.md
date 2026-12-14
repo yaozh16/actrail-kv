@@ -1,7 +1,13 @@
 <!-- 本文件说明业务配置段和命令行参数的使用方式。 -->
 # 配置参考
 
+[采集存储](#采集存储) · [NDJSON 轮转](#ndjson-轮转与清理) · [Receiver](#receiver) · [Analyze](#analyze) · [Export](#export) · [Report](#report)
+
 ## 统一设置
+
+各节的 JSON Field Table 使用从根开始的完整路径。配置文件使用 **TOML**。例如，`storage.backends.ndjson.segment_seconds` 对应 `[storage.backends.ndjson]` 表中的 `segment_seconds`。路径里的 `[]` 表示数组元素。
+
+默认值表示字段省略时的行为。仅设置需要覆盖的字段即可。完整的嵌套对象和 Rust 类型见[配置布局](architecture/config-layout.md)。
 
 Receiver、Analyzer、Export 和 Report 共用 `~/.actrail/actrail-kv/settings.toml`，也可以给任一命令传入 `--config <path>` 选择另一份设置。每个命令读取自己的段。Receiver、Analyzer 和 Export 默认共用顶层的 `storage` 段。
 
@@ -38,42 +44,31 @@ locale = "zh-CN"
 
 ## Receiver
 
-```bash
-actrail-kv-receiver
-```
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `receiver.listen` | `string` | `"127.0.0.1:8080"` | 否 | HTTP 监听地址，必须为有效套接字地址。默认只接受本机连接，可由 `--listen` 覆盖 |
+| `receiver.max_payload_bytes` | `integer` | `8388608` | 否 | 单次请求体字节上限，须大于零，可由 `--max-payload-bytes` 覆盖 |
+| `receiver.output` | `string` | 无 | 否 | 设置后使用单文件 NDJSON 输出，否则使用 storage，`--output` 可覆盖 |
 
-| CLI 参数 | 默认值 | 说明 |
-|---|---:|---|
-| `--listen` | `127.0.0.1:8080` | HTTP 监听地址。默认仅 loopback，跨主机接入应在内网反向代理后显式配置 |
-| `--output` | 来自 `receiver.output`，缺省使用共享存储 | 单文件 NDJSON 路径。进程独占该文件，Unix 文件权限为 `0600` |
-| `--storage-config` | 来自共享 `storage` | 独立 TOML 存储配置文件，可显式覆盖。与 CLI 的 `--output` 互斥 |
-| `--config` | `~/.actrail/actrail-kv/settings.toml` | 统一设置文件路径 |
-| `--max-payload-bytes` | 来自配置 | 请求体上限覆盖，默认 `8 MiB` |
-
-`receiver` 段支持 `listen`、`max_payload_bytes` 和 `output`。省略 `output` 时使用共享存储。
+`--output` 与 `--storage-config` 互斥。单文件模式由一个进程独占文件，Unix 权限为 `0600`，不执行托管分片轮转。
 
 Receiver 接受 `POST /requests`，body 必须是完整 JSON object。`X-Actrail-Endpoint-Key` 必填，`X-Actrail-Agent-Key`、`X-Actrail-Model-Deployment-Key`、`X-Actrail-KV-Namespace` 和 `X-Actrail-Source` 可选。前三项 metadata 提供后参与 comparison group，source 只记录采集来源。
 
 ## Analyze
 
-```bash
-actrail-kv-analyze
-```
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `analyzer.input` | `string` | 无 | 否 | NDJSON 输入路径，省略时依次使用 receiver.output、共享 storage，`--input` 可覆盖 |
+| `analyzer.output` | `string` | `"analysis.json"` | 否 | 分析结果 JSON 输出路径，可由 `--output` 覆盖 |
+| `analyzer.selection.session_keys` | `array<string>` | `[]` | 否 | 精确匹配任意会话键，空列表匹配全部。重复值合并 |
+| `analyzer.selection.time_ranges` | `array<table>` | `[]` | 否 | 多个区间取并集，空列表不按时间区间过滤，`--time-range` 或 `--from`、`--until` 可覆盖 |
+| `analyzer.selection.time_ranges[].from` | `string` | 无 | 与 until 至少一个非空 | 包含的下界，接受 YYYY-MM-DD 或 RFC 3339，日期取 UTC 当日零点 |
+| `analyzer.selection.time_ranges[].until` | `string` | 无 | 与 from 至少一个非空 | 不包含的上界，接受 YYYY-MM-DD 或 RFC 3339，日期取 UTC 当日零点 |
+| `analyzer.selection.last_n` | `integer` | 无 | 否 | 按采集时间保留最新 N 条匹配记录，未指定时全部，指定值须大于零，`--last-n` 可覆盖 |
 
-| CLI 参数 | 默认值 | 说明 |
-|---|---:|---|
-| `--input` | 来自 `analyzer.input`，其次为 `receiver.output`，最后为共享存储 | 指定单文件 NDJSON 语料 |
-| `--storage-config` | 来自共享 `storage` | 独立 TOML 存储配置文件，可显式覆盖。与 CLI 的 `--input` 互斥 |
-| `--session-key <key>` | 所有 session | 可重复传入，精确匹配任一指定的 session ID |
-| `--time-range <FROM..UNTIL>` | 所有时间 | 可重复传入，取各时间段的并集 |
-| `--from`、`--until` | 对应方向无界 | 指定一个时间段，可只给一侧。与 `--time-range` 二选一 |
-| `--last-n <N>` | 所有匹配记录 | 在 session 和时间条件匹配后，保留采集时间最新的 N 条记录 |
-| `--output` | `analyzer.output`，默认 `analysis.json` | 分析 JSON 的目标路径，必须位于采集存储之外 |
-| `--config` | `~/.actrail/actrail-kv/settings.toml` | 统一设置文件路径 |
-| `--top-k` | `20` | 最终报告保留的聚合 defect 数，必须大于零 |
-| `--comparison-window-seconds` | `3600` | 固定 UTC 时间窗口宽度，只有同一窗口内的请求才相互比较 |
+CLI 的 `--input` 与 `--storage-config` 互斥。`--session-key` 和 `--time-range` 可重复传入，各自覆盖对应的筛选列表。单个时间段也可以用 `--from`、`--until` 指定，与 `--time-range` 互斥。会话条件与时间条件取交集，再应用 `--last-n`。
 
-下面的命令将指定 session 和时间段内最新的 100 条记录送入分析，再生成报告。筛选可用于 `--storage-config` 或 `--input`。
+下面的命令将指定会话 和时间段内最新的 100 条记录送入分析，再生成报告。筛选可用于 `--storage-config` 或 `--input`。
 
 ```bash
 actrail-kv-analyze --config settings.toml \
@@ -83,43 +78,97 @@ actrail-kv-analyze --config settings.toml \
 actrail-kv-report --config settings.toml
 ```
 
-时间段包含起点并排除终点。时间边界支持 `YYYY-MM-DD`（UTC 午夜）和 RFC 3339 时间戳。省略 `--session-key`、时间段或 `--last-n` 时，各自匹配所有 session、所有时间或全部匹配记录。
+将同一筛选条件保存到设置文件时，每个区间对应一个数组元素。起点必须早于终点。
 
-可在 `analyzer.selection` 保存 `session_keys` 数组、`time_ranges` 数组和 `last_n`。每个时间段使用 `[[analyzer.selection.time_ranges]]` 表，包含 `from = "2026-11-20"` 和 `until = "2026-11-21"` 等边界。CLI 显式筛选会覆盖对应的一组设置。没有保存筛选且未传 CLI 时分析全部语料。
+```toml
+[analyzer.selection]
+session_keys = ["session-a", "session-b"]
+last_n = 100
+
+[[analyzer.selection.time_ranges]]
+from = "2026-11-20"
+until = "2026-11-21"
+
+[[analyzer.selection.time_ranges]]
+from = "2026-11-23"
+until = "2026-11-25"
+```
 
 ### 分析配置参数
 
 算法阈值与资源上限存放于 `analyzer.options` 的子表中。各子表直接对应共享契约中的子模块配置，`stability` 由模板提取和缺陷诊断共用。每次分析的生效参数会写入 `analysis.json` 的 `run.options`。
 
-| 字段 | 默认值 | 作用 |
-|---|---:|---|
-| `top_k` | `20` | 最终报告保留的聚合 defect 数 |
-| `projection.comparison_window_seconds` | `3600` | 固定 UTC 时间窗口宽度 |
-| `candidate.min_members` | `3` | 少于三条请求不抽取模板 |
-| `stability.stable_support_ratio` | `0.80` | 同一连续稳定片段所需支持率 |
-| `stability.min_stable_support` | `3` | 稳定片段最小支持条数 |
-| `diagnosis.fixed_variant_max` | `3` | 变体数不超过该值且少于成员数时归为少数固定版本，否则内容持续变化 |
-| `diagnosis.min_blocked_bytes` | `64` | 小于此值不产生优化机会（字节） |
-| `stability.min_anchor_bytes` | `24` | 反事实恢复稳定内容所需的最小锚点（字节） |
-| `candidate.compatibility_threshold` | `0.68` | 同一模板候选的结构兼容门槛 |
-| `candidate.max_dynamic_coverage_ratio` | `0.35` | 动态区域超过此比例时抑制不可靠模板 |
-| `candidate.max_candidates_per_request` | `128` | 每请求候选数上限 |
-| `projection.max_units` | `512` | 每请求投影单元数，超限跳过该请求 |
-| `projection.max_text_unit_bytes` | `1048576` | 单文本单元上限，超限跳过该请求 |
-| `corpus.max_record_bytes` | `8388608` | 单 payload 上限，超限跳过该请求 |
-| `template.max_alignment_cells` | `2000000` | 单次文本/单元对齐 cells 上限，超限跳过该对齐 |
-| `template.max_total_alignment_cells` | `64000000` | 单 cohort 累计对齐 cells 上限，超限跳过该 cohort |
-| `corpus.max_records` | `1000000` | 单次分析记录数上限，超限拒绝继续加载 |
-| `prefix_view.max_nodes` | `5000` | 每模板前缀视图的节点上限，超出时视图截断，`0` 关闭 `templates[].prefix_view` 输出 |
-| `prefix_view.excerpt_bytes` | `96` | 前缀视图节点的文本摘录上限 |
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `analyzer.options.top_k` | `integer` | `20` | 否 | 排名输出条数，须大于零，可由 `--top-k` 覆盖 |
+| `analyzer.options.corpus.max_record_bytes` | `integer` | `8388608` | 否 | 输入记录的字节上限，须大于零。超限跳过该请求 |
+| `analyzer.options.corpus.max_records` | `integer` | `1000000` | 否 | 载入记录数量上限，须大于零。超限中止分析 |
+| `analyzer.options.projection.comparison_window_seconds` | `integer` | `3600` | 否 | 比较时间窗的秒数，须大于零，可由 `--comparison-window-seconds` 覆盖 |
+| `analyzer.options.projection.max_units` | `integer` | `512` | 否 | 每条请求的投影单元数量上限，须大于零。超限跳过该请求 |
+| `analyzer.options.projection.max_text_unit_bytes` | `integer` | `1048576` | 否 | 单个文本投影单元的字节上限，须大于零。超限跳过该请求 |
+| `analyzer.options.candidate.min_members` | `integer` | `3` | 否 | 抽取模板的最少请求数，至少为 2 |
+| `analyzer.options.candidate.compatibility_threshold` | `float` | `0.68` | 否 | 模板兼容度阈值，范围 0 到 1 |
+| `analyzer.options.candidate.max_dynamic_coverage_ratio` | `float` | `0.35` | 否 | 动态内容覆盖比例上限，范围 0 到 1 |
+| `analyzer.options.candidate.max_candidates_per_request` | `integer` | `128` | 否 | 每条请求的候选数量上限，须大于零 |
+| `analyzer.options.stability.stable_support_ratio` | `float` | `0.80` | 否 | 稳定片段支持率，范围 0 到 1 |
+| `analyzer.options.stability.min_stable_support` | `integer` | `3` | 否 | 稳定片段最少支持记录数，至少为 2 |
+| `analyzer.options.stability.min_anchor_bytes` | `integer` | `24` | 否 | 精确匹配锚点最少字节数，须大于零 |
+| `analyzer.options.template.max_alignment_cells` | `integer` | `2000000` | 否 | 单次对齐单元格上限，须大于零。超限跳过本次对齐 |
+| `analyzer.options.template.max_total_alignment_cells` | `integer` | `64000000` | 否 | 每组累计对齐单元格上限，须大于零。超限跳过该组 |
+| `analyzer.options.diagnosis.fixed_variant_max` | `integer` | `3` | 否 | 固定版本数上限，须大于零。变体数还需少于成员数 |
+| `analyzer.options.diagnosis.min_blocked_bytes` | `integer` | `64` | 否 | 纳入阻断分析的稳定内容最少字节数，须大于零 |
+| `analyzer.options.prefix_view.max_nodes` | `integer` | `5000` | 否 | 模板前缀树视图的节点数量上限，0 关闭前缀树视图输出 |
+| `analyzer.options.prefix_view.excerpt_bytes` | `integer` | `96` | 否 | 前缀树节点文本摘录上限，按字符计数，须大于零 |
 
-超限、坏行与未知 payload dialect 均在 `analysis.json` 中以 skipped 原因呈现，系统不会截断请求后输出高置信结论。
+坏行和无法识别的请求格式会在 `analysis.json` 中记录跳过原因。
 
-放开 `template.max_alignment_cells` / `template.max_total_alignment_cells` 时，单次 LCS 内存约为 cells × 8 字节，请按机器内存设置。
+提高对齐单元格上限时，单次 LCS 内存约为 cells × 8 字节，请按机器内存设置。
 
 ## 采集存储
 
-Receiver、Analyzer 与 Export 读取统一设置中的 `storage`。`storage.backend` 选择后端，`storage.backends` 保存各后端的参数。默认使用 NDJSON。仅包含 SQLite 的构建默认使用 SQLite。后端的可用性由[编译选项](reference/sdk/index.md#编译后端选择)决定。下面的配置可合并到同一份 `settings.toml`。
+Receiver、Analyzer 和 Export 共用以下设置。后端可以分别覆盖保留时间和总容量，省略的项逐项继承共享值。切换后端后重启 Receiver。可用后端取决于[编译选项](reference/sdk/index.md#编译后端选择)。
+
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `storage.backend` | `string` | `"ndjson"` 或仅启用 SQLite 时的 `"sqlite"` | 否 | 存储后端，可选 sqlite、ndjson |
+| `storage.retention.max_age_seconds` | `integer` | `604800` | 否 | 共享保留时长，单位秒，默认 7 天，0 表示关闭过期清理，后端专属值优先 |
+| `storage.retention.max_size_bytes` | `integer` | `268435456` | 否 | 默认 256 MiB，须大于零，容量超限淘汰最旧数据。SQLite 按记录 JSON 字节计量，NDJSON 按托管分片字节计量 |
+
+### NDJSON 轮转与清理
+
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `storage.backends.ndjson.directory` | `string` | `"captures"` | 否 | 分片目录，相对路径以所属配置文件目录为基准，须非空 |
+| `storage.backends.ndjson.segment_seconds` | `integer` | `3600` | 否 | 每个时间分片的秒数，须大于零 |
+| `storage.backends.ndjson.max_segment_bytes` | `integer` | `67108864` | 否 | 单个分片文件的字节上限，须大于零 |
+| `storage.backends.ndjson.retention.max_age_seconds` | `integer` | 继承 `storage.retention.max_age_seconds` | 否 | 保留秒数，0 关闭过期清理 |
+| `storage.backends.ndjson.retention.max_size_bytes` | `integer` | 继承 `storage.retention.max_size_bytes` | 否 | 容量上限（字节），须大于零 |
+| `storage.backends.ndjson.retention.cleanup_interval_seconds` | `integer` | `60` | 否 | 启用保留期时的清理间隔，单位秒，须大于零 |
+| `storage.backends.ndjson.retention.max_segments_per_cleanup` | `integer` | 不限 | 否 | 按时间清理时单次最多回收的分片数，容量清理不受此限制，指定值须大于零 |
+
+**新建文件取决于采集时间和文件大小。** `session_key` 不参与分片。多个会话可以共用文件，同一会话也可以跨文件。
+
+1. 写入时按记录的 `captured_at` 选择 UTC 窗口。窗口从 Unix 纪元起按固定秒数划分，包含起点、排除终点。窗口内首次写入才创建文件。
+2. 如果已有分片，优先追加到该窗口的最后一个分片。追加完整一行后将超过大小上限时才新建分片。单行超过分片上限时独占一个文件。
+3. 写入前若总容量不足，按从旧到新的顺序删除整片。单条记录超过总容量时拒绝写入并保留已有数据。
+
+记录过期后，新查询立即排除该记录，写入端也拒绝过期记录。按时间清理时，整个窗口到期后才删除文件。关闭时间清理仍保留容量限制。
+
+### SQLite
+
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `storage.backends.sqlite.path` | `string` | `"captures.sqlite"` | 否 | 数据库文件位置，相对路径以所属配置文件目录为基准，须非空 |
+| `storage.backends.sqlite.retention.max_age_seconds` | `integer` | 继承 `storage.retention.max_age_seconds` | 否 | 保留秒数，0 关闭过期清理 |
+| `storage.backends.sqlite.retention.max_size_bytes` | `integer` | 继承 `storage.retention.max_size_bytes` | 否 | 容量上限（字节），须大于零 |
+| `storage.backends.sqlite.retention.cleanup_interval_seconds` | `integer` | `60` | 否 | 启用保留期时的清理间隔，单位秒，须大于零 |
+| `storage.backends.sqlite.retention.delete_batch_size` | `integer` | `256` | 否 | 单批删除记录数，须大于零 |
+
+SQLite 按记录的 JSON 字节数计算容量，不含索引、空闲页和 WAL。容量不足时淘汰最旧的记录。使用前参见[插件部署](reference/sdk/index.md#插件部署)。
+
+### 存储配置示例
+
+以下示例选择 NDJSON，继承共享保留时间。切换到 SQLite 后，保留时间由该后端覆盖。
 
 ```toml
 [storage]
@@ -148,19 +197,16 @@ cleanup_interval_seconds = 60
 max_segments_per_cleanup = 128
 ```
 
-切换后端时，修改 `storage.backend` 并重启 Receiver。使用 SQLite 前需完成[插件部署](reference/sdk/index.md#插件部署)。
-
-`storage.backends.ndjson` 下的 `segment_seconds` 和 `max_segment_bytes` 可以省略，默认值如上。托管后端自行创建 NDJSON 目录，按 UTC 时间窗口及大小轮转。单条记录大于分段大小上限时独占一个分片，但仍须满足总容量上限。
-
-`storage.retention.max_age_seconds` 定义公共的默认保留期限。每个后端可通过自己的 `retention.max_age_seconds` 覆盖。上例中 SQLite 保留 14 天，NDJSON 继承外层的 7 天。共享保留时长默认 `604800` 秒，即 7 天。后端未设置保留时长时继承共享值，显式设为 `0` 时关闭按时间清理，容量限制仍然生效。已有配置中的 `0` 会保留，启用清理需将其改为正数。
-
-`storage.retention.max_size_bytes` 默认 `268435456` 字节（256 MiB），必须为正数。后端可通过自己的 `retention.max_size_bytes` 覆盖。可写实例打开和写入时会清理最旧数据，为新记录腾出容量。SQLite 按保留记录的完整 JSON UTF-8 字节数计量，不包含索引、空闲页和 WAL，因此数据库文件可能更大。NDJSON 按托管分段文件的总字节数计量，并按最旧分段回收。单条记录超过整个容量上限时拒绝写入，保留已有数据。
-
-执行参数属于各后端的 `retention`。`cleanup_interval_seconds` 设置该后端的清理周期，默认 60 秒。SQLite 的 `delete_batch_size` 设置每批删除的行数，默认 256。NDJSON 的 `max_segments_per_cleanup` 限制按时间清理时每次回收的分片数，容量清理不受此限制，省略时回收全部到期分片。NDJSON 在分片的整个时间窗口到期后回收文件。两种后端的新读操作都会立即排除已到期的记录，写入端也会拒绝已到期的记录。
-
-托管存储的 Analyzer 在扫描超过 `corpus.max_records` 时结束并报错。旧文件入口沿用既有的跳过记录报告。
-
 ## Export
+
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `export.output` | `string` | `"exported.ndjson"` | 否 | NDJSON 输出位置，可由 `--output` 覆盖 |
+| `export.session_key` | `string` | 无 | 否 | 精确匹配的单个会话键，未指定时匹配全部，`--session-key` 可覆盖 |
+| `export.from` | `string` | 无 | 否 | 包含的下界，接受 YYYY-MM-DD 或 RFC 3339，日期取 UTC 当日零点，可由 `--from` 覆盖 |
+| `export.until` | `string` | 无 | 否 | 不包含的上界，接受 YYYY-MM-DD 或 RFC 3339，日期取 UTC 当日零点，可由 `--until` 覆盖 |
+
+同时指定时间上下界时，起点须早于终点。
 
 ```bash
 actrail-kv-export --config settings.toml \
@@ -171,21 +217,17 @@ actrail-kv-export --config settings.toml \
 
 ## Report
 
-```bash
-actrail-kv-report
-```
-
-| CLI 参数 | 默认值 | 说明 |
-|---|---:|---|
-| `--input` | `report.input`，缺省跟随 `analyzer.output` | Analyzer 产出的分析 JSON，最终回退到配置目录的 `analysis.json` |
-| `--output` | `report.output`，缺省按格式命名 | 报告路径或基础路径 |
-| `--format` | 无，默认双份 | `html` 只生成 HTML，`md` 只生成 Markdown，不传时同时生成两份 |
-| `--locale` | `zh-CN` | 报告固定 UI 文案语言，首期支持 `zh-CN`、`en-US` |
+| JSON Field Path | 类型 | 默认值 | 必填 | 说明与约束 |
+|---|---|---|---|---|
+| `report.input` | `string` | 无 | 否 | 省略时使用 analyzer.output，仍未指定时使用设置目录下 analysis.json，`--input` 可覆盖 |
+| `report.output` | `string` | 无 | 否 | 省略时 Markdown 单格式使用 report.md，其余使用 report.html，双格式输出使用同一文件名主体，`--output` 可覆盖 |
+| `report.format` | `string` | 无 | 否 | 可选 html、md，未指定时同时生成 HTML 和 Markdown，`--format` 可覆盖 |
+| `report.locale` | `string` | `"zh-CN"` | 否 | 支持 zh-CN、en-US，也接受 zh、en、大小写与下划线变体，`--locale` 可覆盖 |
 
 默认双份模式下，`report.html`、`report.md` 或无后缀的 `report` 都会派生为
 `report.html` + `report.md`。指定单一格式时，显式输出路径原样使用，默认生成 `report.html` 或 `report.md`。
 
-`report` 段支持 `input`、`output`、`format` 和 `locale`。省略 `input`、`output` 和 `format` 时，分别跟随分析产物、按格式命名和生成双份。HTML 证据经过 HTML 转义，Markdown 使用纯 GFM。
+HTML 证据经过 HTML 转义，Markdown 使用 GFM 语法，缺陷详情包含[内嵌 SVG 对比图](reference/report/output.md)。
 locale 只影响报告固定文案、表头和说明，请求原文、技术标识及 analyzer insights 保持原样。
 
 报告首屏的 90% 结构复用率目标是报告层的产品参数，写死在 `actrail-kv-report` 中，不作为配置项提供，调整目标只需改报告代码，不需要重新分析。

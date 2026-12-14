@@ -1,16 +1,17 @@
 ```text
-README.md # 项目定位、核心能力、快速试用与文档入口
-examples/cases/README.md # 自然业务场景及 P1/X/P2 双格式报告阅读导览
+README.md # 前缀复用问题、诊断能力、快速试用与接入导航
+examples/cases/README.md # 合成业务案例、诊断证据与优化建议导览
 examples/cases/report.md # 综合示例生成的内嵌 SVG Markdown 诊断报告
 docs/ # 项目当前状态的文档
+├── assets/readme/support-policy.svg # 退货期限差异影响前缀复用的双分支请求对比图
 ├── architecture/
 │   └── config-layout.md [x] # 递归业务配置、共享配置类型、默认值和必填条件
-├── configuration.md # 统一设置、未知字段兼容、示例生成与部署参数
+├── configuration.md # 统一设置的完整字段路径、约束、命令行覆盖与配置示例
 ├── deployment/
 │   └── fullchain-deployment-guide.md # actrail-kv 自身部署和统一接收协议的验证
 ├── concepts/ # 面向新手的稳定业务概念
 │   ├── template.md [x] # actrail-kv 请求模板、稳定片段、槽位及其分析产物映射
-│   ├── context_defect.md # 上下文结构缺陷、正例及非缺陷边界
+│   ├── context_defect.md # 上下文结构缺陷的判定、反例与修复策略
 │   └── prefix_reuse.md # 结构复用率、可恢复上界及其口径边界
 ├── reference/ # 公共接口和产物契约
 │   ├── index.md # 命令接口入口

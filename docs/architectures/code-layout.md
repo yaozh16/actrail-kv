@@ -218,7 +218,7 @@ actrail-kv/
 │       │   │   ├── registry.rs # locale/namespace/key 注册与完整校验
 │       │   │   ├── snapshot.rs # 不可变快照、模块句柄与 format
 │       │   │   └── catalogs/ # zh-CN / en-US 文案子表
-│       │   ├── markdown_report_renderer/ # 纯 GFM 报告，与 HTML 信息内容等价
+│       │   ├── markdown_report_renderer/ # GFM 报告与内嵌 SVG 请求对比图
 │       │   │   ├── mod.rs # Markdown 总章节编排
 │       │   │   ├── format.rs # GFM 转义、表格与代码片段辅助
 │       │   │   ├── prefix_reuse.rs # 结构复用率与真实命中对照
@@ -242,10 +242,9 @@ actrail-kv/
 │   ├── quickstart/
 │   │   └── requests.ndjson # 根 README 可直接分析的最小缺陷语料
 │   ├── cases/ # 综合诊断示例
-│   │   ├── generate.py # 构造可复现的综合业务采集语料
 │   │   ├── requests.ndjson # 五类结构事实与会话刷新、正常追加的统一输入
 │   │   ├── run.sh # 默认配置分析并生成 HTML 和 Markdown 报告
-│   │   └── README.md # 单份报告的能力映射、运行说明和证据导览
+│   │   └── README.md # 合成业务案例复现与诊断证据导览
 │   ├── analyze.config.example.toml # analyze 全字段 TOML 配置示例
 │   └── receiver.config.example.toml # receiver TOML 配置示例
 │
