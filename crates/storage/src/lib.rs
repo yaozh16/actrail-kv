@@ -2,6 +2,8 @@
 #![deny(unsafe_code)]
 
 mod backends;
+#[cfg(any(feature = "ndjson", feature = "sqlite"))]
+mod compression;
 mod config;
 mod filter;
 #[cfg(any(feature = "ndjson", feature = "sqlite"))]
@@ -81,5 +83,6 @@ impl From<storage_contract::StorageConfigError> for StorageError {
 #[cfg(feature = "sqlite")]
 pub mod sqlite_plugin {
     pub use crate::backends::sqlite::abi::*;
+    pub use crate::compression::ZstdFrame;
     pub use crate::filter::{capture_time, time_key};
 }

@@ -264,23 +264,46 @@ async fn ndjson_rotates_by_size_and_utc_time_without_splitting_rows() {
         .await
         .unwrap();
     let records = [
-        request("size-1", "2026-11-23T00:59:57Z", "a", 128),
-        request("size-2", "2026-11-23T00:59:58Z", "a", 128),
-        request("time", "2026-11-23T01:00:00Z", "a", 0),
-        request("oversized", "2026-11-23T01:00:01Z", "a", 512),
-        request("after-oversized", "2026-11-23T01:00:02Z", "a", 0),
+        request("size-1", "2099-11-23T00:59:57Z", "a", 128),
+        request("size-2", "2099-11-23T00:59:58Z", "a", 128),
+        request("time", "2099-11-23T01:00:00Z", "a", 0),
+        request("oversized", "2099-11-23T01:00:01Z", "a", 512),
+        request("after-oversized", "2099-11-23T01:00:02Z", "a", 0),
     ];
     for record in &records {
         store.append(record.clone()).await.unwrap();
     }
+    drop(store);
+    // 等待当前发布临界区结束。已轮转的分片可能在两次写入之间完成压缩。
+    let reader = open_store(config.clone(), StoreAccess::ReadOnly)
+        .await
+        .unwrap();
+    assert_eq!(
+        reader
+            .scan(CaptureFilter::default())
+            .await
+            .unwrap()
+            .try_collect::<Vec<_>>()
+            .await
+            .unwrap(),
+        records
+    );
     let paths = segments(directory.path());
     assert_eq!(paths.len(), 5);
     for path in &paths {
-        let contents = fs::read(path).unwrap();
+        let mut contents = fs::read(path).unwrap();
+        if path.extension().unwrap() == "zst" {
+            use std::io::Read;
+            let mut decoded = Vec::new();
+            actrail_kv_storage::sqlite_plugin::ZstdFrame::decoder(contents.as_slice())
+                .unwrap()
+                .read_to_end(&mut decoded)
+                .unwrap();
+            contents = decoded;
+        }
         assert_eq!(contents.iter().filter(|&&byte| byte == b'\n').count(), 1);
         serde_json::from_slice::<CapturedRequest>(&contents).unwrap();
     }
-    drop(store);
 
     let last_segment = paths.last().unwrap();
     fs::OpenOptions::new()
@@ -304,9 +327,9 @@ async fn ndjson_rotates_by_size_and_utc_time_without_splitting_rows() {
     );
 
     let writer = open_store(config, StoreAccess::ReadWrite).await.unwrap();
-    let restarted = request("after-restart", "2026-11-23T01:00:03Z", "a", 0);
+    let restarted = request("after-restart", "2099-11-23T01:00:03Z", "a", 0);
     writer.append(restarted.clone()).await.unwrap();
-    let filter = CaptureFilter::parse(None, Some("2026-11-23T01:00:02Z"), None).unwrap();
+    let filter = CaptureFilter::parse(None, Some("2099-11-23T01:00:02Z"), None).unwrap();
     assert_eq!(
         reader
             .scan(filter)
@@ -421,7 +444,10 @@ fn segments(directory: &Path) -> Vec<PathBuf> {
     let mut segments: Vec<_> = fs::read_dir(directory.join("segments"))
         .unwrap()
         .map(|entry| entry.unwrap().path())
-        .filter(|path| path.extension().is_some_and(|ext| ext == "ndjson"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|ext| ext == "ndjson" || ext == "zst")
+        })
         .collect();
     segments.sort();
     segments

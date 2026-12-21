@@ -1,6 +1,8 @@
 //! SQLite 后端负责事务写入、索引筛选、快照扫描和按批清理。
 mod capacity;
+mod record;
 use capacity::Capacity;
+use record::Record;
 
 use std::{
     fs,
@@ -122,17 +124,17 @@ impl SqliteStore {
         let retention = self.config.retention_policy();
         let capacity = Capacity::new(&self.config);
         let captured_at = capture_time(&record.captured_at)?;
-        let record_json = serde_json::to_string(&record)?;
+        let stored = Record::encode(serde_json::to_string(&record)?)?;
         let mut writer = lock_writer(writer)?;
         if let Some(retention) = retention {
             retention.check(captured_at)?;
         }
         // Eviction and insertion commit together, including across separate writers.
         let transaction = writer.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        capacity.reserve(&transaction, record_json.len() as u64)?;
+        capacity.reserve(&transaction, stored.len())?;
         transaction.execute(
             "INSERT INTO captures (session_key, captured_at, record) VALUES (?, ?, ?)",
-            params![record.session_key, time_key(captured_at)?, record_json],
+            params![record.session_key, time_key(captured_at)?, stored.value()],
         )?;
         transaction.commit()?;
         Ok(())
@@ -181,12 +183,8 @@ fn scan_rows(
     let mut row = rows.next()?;
     if writer.start() {
         while let Some(current) = row {
-            let json: rusqlite::types::ValueRef<'_> = current.get_ref(0)?;
-            let json = json.as_str().map_err(|error| StorageError::Backend {
-                backend: "SQLite",
-                source: Box::new(error),
-            })?;
-            if !writer.send(json.as_bytes()) {
+            let json = Record::decode(current.get_ref(0)?)?;
+            if !writer.send(&json) {
                 break;
             }
             row = rows.next()?;

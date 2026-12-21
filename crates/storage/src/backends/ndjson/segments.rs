@@ -1,15 +1,11 @@
-//! 本文件管理 NDJSON 分片标识及有界的整行读取。
+//! 管理托管分片身份、文件发现及尾部恢复。
+use time::OffsetDateTime;
 
 use std::{
     fs::{self, File, OpenOptions},
-    io::{self, BufRead, BufReader, Read, Seek, SeekFrom},
+    io::{self, Read, Seek, SeekFrom},
     path::{Path, PathBuf},
 };
-
-use actrail_kv_artifacts::CapturedRequest;
-use time::OffsetDateTime;
-
-use crate::{filter::capture_time, runtime::ScanWriter, CaptureFilter, StorageError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct SegmentKey {
@@ -56,6 +52,7 @@ impl SegmentKey {
     }
 
     fn parse(name: &str) -> Option<Self> {
+        let name = name.strip_suffix(".zst").unwrap_or(name);
         let suffix = name.strip_prefix("capture_")?.strip_suffix(".ndjson")?;
         let mut fields = suffix.split('_');
         let segment = Self {
@@ -79,6 +76,27 @@ pub(super) struct Segment {
 }
 
 impl Segment {
+    pub(super) fn compressed(&self) -> bool {
+        self.path.extension().is_some_and(|ext| ext == "zst")
+    }
+
+    pub(super) fn archive(&self) -> PathBuf {
+        self.path.with_extension("ndjson.zst")
+    }
+
+    pub(super) fn remove(&self) -> io::Result<()> {
+        // 发布后若发生中断，先移除同名源文件，避免回收后旧文件重新出现。
+        if self.compressed() {
+            let source = self.path.with_extension("");
+            if let Err(error) = fs::remove_file(source) {
+                if error.kind() != io::ErrorKind::NotFound {
+                    return Err(error);
+                }
+            }
+        }
+        fs::remove_file(&self.path)
+    }
+
     pub(super) fn create(directory: &Path, key: SegmentKey) -> io::Result<Self> {
         let temporary = tempfile::Builder::new()
             .prefix(&key.prefix())
@@ -105,6 +123,10 @@ pub(super) fn list_segments(directory: &Path) -> io::Result<Vec<Segment>> {
     }
     segments
         .sort_unstable_by(|left, right| left.key.cmp(&right.key).then(left.path.cmp(&right.path)));
+    // 相同唯一标识的原文件和压缩文件可能同时存在，保留后缀较长的已发布版本。
+    segments.reverse();
+    segments.dedup_by(|a, b| !a.compressed() && b.compressed() && a.archive() == b.path);
+    segments.reverse();
     Ok(segments)
 }
 
@@ -151,45 +173,4 @@ pub(super) fn committed_length(file: &mut File) -> io::Result<u64> {
         end = start;
     }
     Ok(0)
-}
-
-pub(super) fn scan_segment(
-    mut file: File,
-    length: u64,
-    filter: &CaptureFilter,
-    from: Option<OffsetDateTime>,
-    writer: &ScanWriter,
-) -> Result<(), StorageError> {
-    file.rewind()?;
-    let mut reader = BufReader::new(file.take(length));
-    let mut line = Vec::new();
-    while !writer.is_closed() {
-        line.clear();
-        if reader.read_until(b'\n', &mut line)? == 0 {
-            if reader.get_ref().limit() != 0 {
-                return Err(StorageError::SnapshotExpired);
-            }
-            break;
-        }
-        if line.last() != Some(&b'\n') {
-            return Err(StorageError::SnapshotExpired);
-        }
-        let record: CapturedRequest = serde_json::from_slice(&line)?;
-        if filter
-            .session_key()
-            .is_some_and(|session| record.session_key.as_deref() != Some(session))
-        {
-            continue;
-        }
-        let captured_at = capture_time(&record.captured_at)?;
-        if from.is_some_and(|from| captured_at < from)
-            || filter.until().is_some_and(|until| captured_at >= until)
-        {
-            continue;
-        }
-        if !writer.send(record) {
-            break;
-        }
-    }
-    Ok(())
 }

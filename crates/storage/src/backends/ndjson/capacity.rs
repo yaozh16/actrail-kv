@@ -23,7 +23,7 @@ impl Capacity {
             if total <= target {
                 break;
             }
-            fs::remove_file(segment.path)?;
+            segment.remove()?;
             total -= bytes;
         }
         Ok(())

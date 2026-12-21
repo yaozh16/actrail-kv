@@ -47,6 +47,8 @@
 
 # Managed NDJSON files under a custom storage directory
 capture_*_*_*_*.ndjson
+capture_*_*_*_*.ndjson.zst
+.actrail-zstd-????????????
 .writer.lock
 .snapshot.lock
 

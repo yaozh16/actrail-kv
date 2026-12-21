@@ -9,7 +9,7 @@ use std::{num::NonZeroU64, path::Path};
 
 fn record(index: u8, padding: usize) -> CapturedRequest {
     CapturedRequest {
-        captured_at: format!("2026-11-26T00:00:0{index}Z"),
+        captured_at: format!("2099-11-26T00:00:0{index}Z"),
         source: None,
         session_key: Some("capacity".into()),
         comparison: ComparisonMetadata {
@@ -59,10 +59,31 @@ fn bytes(directory: &Path, backend: &str) -> u64 {
         std::fs::read_dir(directory.join("segments"))
             .unwrap()
             .map(Result::unwrap)
-            .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "ndjson"))
+            .filter(|entry| {
+                entry
+                    .path()
+                    .extension()
+                    .is_some_and(|ext| ext == "ndjson" || ext == "zst")
+            })
             .map(|entry| entry.metadata().unwrap().len())
             .sum()
     }
+}
+
+// 分别按后端实际编码后的长度设置能容纳一条记录的额度。
+fn stored_size(backend: &str, record: &CapturedRequest) -> u64 {
+    let plain = serde_json::to_vec(record).unwrap();
+    if backend == "ndjson" {
+        return plain.len() as u64 + 1;
+    }
+    let mut compressed = Vec::new();
+    actrail_kv_storage::sqlite_plugin::ZstdFrame::encode(
+        &mut plain.as_slice(),
+        plain.len() as u64,
+        &mut compressed,
+    )
+    .unwrap();
+    plain.len().min(compressed.len()) as u64
 }
 
 #[tokio::test]
@@ -70,7 +91,11 @@ async fn capacity_evicts_oldest_and_survives_reopen_with_time_cleanup_disabled()
     for backend in ["sqlite", "ndjson"] {
         let directory = tempfile::tempdir().unwrap();
         let records: Vec<_> = (0..4).map(|index| record(index, 20)).collect();
-        let size = serde_json::to_vec(&records[0]).unwrap().len() as u64 + 1;
+        let size = records
+            .iter()
+            .map(|r| stored_size(backend, r))
+            .max()
+            .unwrap();
         let mut settings = config(directory.path(), backend, 2 * size);
         // One record per NDJSON segment allows both backends to retain the same records.
         settings.backends.ndjson.as_mut().unwrap().max_segment_bytes = NonZeroU64::new(1).unwrap();
@@ -93,8 +118,10 @@ async fn capacity_evicts_oldest_and_survives_reopen_with_time_cleanup_disabled()
         assert!(bytes(directory.path(), backend) <= 2 * size);
 
         let before = bytes(directory.path(), backend);
+        let mut large = record(4, 0);
+        large.payload = json!({"values": (0..1024).collect::<Vec<_>>()});
         assert!(matches!(
-            store.append(record(4, size as usize)).await,
+            store.append(large).await,
             Err(StorageError::RecordTooLarge { .. })
         ));
         assert_eq!(bytes(directory.path(), backend), before);
@@ -145,7 +172,10 @@ async fn capacity_evicts_oldest_and_survives_reopen_with_time_cleanup_disabled()
 async fn backend_capacity_overrides_shared_limit_and_replaces_current_segment() {
     for backend in ["sqlite", "ndjson"] {
         let directory = tempfile::tempdir().unwrap();
-        let size = serde_json::to_vec(&record(0, 20)).unwrap().len() as u64 + 1;
+        let size = (0..4)
+            .map(|i| stored_size(backend, &record(i, 20)))
+            .max()
+            .unwrap();
         let mut settings = config(directory.path(), backend, size * 10);
         settings
             .backends
@@ -226,6 +256,7 @@ async fn sqlite_backfills_existing_records_and_keeps_counter_consistent_after_de
     connection.execute("DELETE FROM captures", []).unwrap();
     assert_eq!(bytes(directory.path(), "sqlite"), 0);
     store.append(record(3, 20)).await.unwrap();
+    let size = stored_size("sqlite", &record(3, 20));
     assert_eq!(bytes(directory.path(), "sqlite"), size);
     // An insertion failure must roll back the preceding eviction and its counter changes.
     connection

@@ -37,7 +37,8 @@ docs/ # 项目文档
     ├── receiver/ [x] # 采集模块
     │   └── index.md [x] # 采集服务设计
     ├── storage/ # 存储模块
-    │   └── index.md # 存储接口与后端
+    │   ├── index.md # 存储接口与后端
+    │   └── compression.md [x] # 存储压缩与版本升级
     └── analyze/ # 分析模块
         └── pipeline.md # 分析流水线
 ```

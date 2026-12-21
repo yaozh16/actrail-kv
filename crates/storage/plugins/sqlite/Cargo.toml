@@ -41,3 +41,8 @@ required-features = ["ndjson", "sqlite"]
 name = "capacity"
 path = "../../../../tests/integration/storage/capacity.rs"
 required-features = ["ndjson", "sqlite"]
+
+[[test]]
+name = "compression"
+path = "../../../../tests/integration/storage/compression.rs"
+required-features = ["ndjson", "sqlite"]

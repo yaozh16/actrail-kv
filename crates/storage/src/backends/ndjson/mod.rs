@@ -1,9 +1,13 @@
 //! 托管 NDJSON 后端隐藏分片轮转、扫描边界和保留期回收。
 
 mod appender;
+mod archive;
 mod capacity;
+mod scan;
 mod segments;
+use archive::Archiver;
 use capacity::Capacity;
+use scan::{scan_plain, scan_store};
 
 use std::{
     fs::{self, File, OpenOptions},
@@ -19,12 +23,12 @@ use futures_util::future::BoxFuture;
 use super::StoreAccess;
 use crate::{
     filter::capture_time,
-    runtime::{scan_blocking, schedule_retention, ScanWriter},
-    CaptureFilter, CaptureStore, CaptureStream, NdjsonConfig, RetentionConfig, StorageError,
+    runtime::{scan_blocking, schedule_retention},
+    CaptureFilter, CaptureStore, CaptureStream, NdjsonConfig, StorageError,
 };
 
 pub use appender::{AppendError, NdjsonAppender};
-use segments::{committed_length, list_segments, repair_tail, scan_segment, Segment, SegmentKey};
+use segments::{list_segments, repair_tail, Segment, SegmentKey};
 
 /// Initialize this backend before starting its periodic maintenance.
 pub(super) async fn open(
@@ -46,6 +50,7 @@ pub(super) async fn open_legacy(path: PathBuf) -> Result<Arc<dyn CaptureStore>, 
 }
 
 struct Writer {
+    compression: tokio::sync::mpsc::Sender<()>,
     _lease: File,
     current: Mutex<Option<Segment>>,
 }
@@ -64,6 +69,7 @@ impl NdjsonStore {
                 FileExt::try_lock_exclusive(&lease)?;
                 open_private_file(&snapshot_lock_path(&config.directory))?;
                 Some(Arc::new(Writer {
+                    compression: Archiver::start(&config)?,
                     _lease: lease,
                     current: Mutex::new(None),
                 }))
@@ -95,7 +101,7 @@ impl NdjsonStore {
                 .filter(|segment| segment.key.end <= cutoff)
                 .take(max_segments)
             {
-                fs::remove_file(segment.path)?;
+                segment.remove()?;
             }
         }
         Capacity::reserve(&self.config, 0)?;
@@ -130,19 +136,27 @@ impl Writer {
         };
         let segment = match previous {
             Some(segment)
-                if repair_tail(&segment.path)?.is_some_and(|size| {
-                    size == 0
-                        || size.saturating_add(line.len() as u64) <= config.max_segment_bytes.get()
-                }) =>
+                if !segment.compressed()
+                    && !segment.archive().try_exists()?
+                    && repair_tail(&segment.path)?.is_some_and(|size| {
+                        size == 0
+                            || size.saturating_add(line.len() as u64)
+                                <= config.max_segment_bytes.get()
+                    }) =>
             {
                 segment
             }
             Some(segment) => Segment::create(&config.directory, segment.key.next()?)?,
             None => Segment::create(&config.directory, key)?,
         };
-        let path = segment.path.clone();
+        let rotated = current
+            .as_ref()
+            .is_none_or(|last| last.path != segment.path);
+        NdjsonAppender::open(&segment.path)?.append_line(&line)?;
         *current = Some(segment);
-        NdjsonAppender::open(&path)?.append_line(&line)?;
+        if rotated {
+            let _ = self.compression.try_send(());
+        }
         Ok(())
     }
 }
@@ -162,49 +176,6 @@ impl CaptureStore for NdjsonStore {
             scan_store(&config, filter, writer)
         }))
     }
-}
-
-fn scan_store(
-    config: &NdjsonConfig,
-    filter: CaptureFilter,
-    mut writer: ScanWriter,
-) -> Result<(), StorageError> {
-    let segments = {
-        let boundary = File::open(snapshot_lock_path(&config.directory))?;
-        FileExt::lock_shared(&boundary)?;
-        let start = filter.start(config.retention_policy().map(RetentionConfig::cutoff));
-        let mut segments = Vec::new();
-        for segment in list_segments(&config.directory)? {
-            if writer.is_closed() {
-                return Ok(());
-            }
-            if segment.key.overlaps(start, filter.until()) {
-                let path = segment.path;
-                let length = committed_length(&mut File::open(&path)?)?;
-                if length > 0 {
-                    segments.push((path, length));
-                }
-            }
-        }
-        (start, segments)
-    };
-    let (start, segments) = segments;
-    if writer.start() {
-        for (path, length) in segments {
-            if writer.is_closed() {
-                break;
-            }
-            let file = File::open(path).map_err(|error| {
-                if error.kind() == io::ErrorKind::NotFound {
-                    StorageError::SnapshotExpired
-                } else {
-                    error.into()
-                }
-            })?;
-            scan_segment(file, length, &filter, start, &writer)?;
-        }
-    }
-    Ok(())
 }
 
 fn snapshot_lock_path(directory: &Path) -> PathBuf {
@@ -233,7 +204,7 @@ impl CaptureStore for NdjsonAppender {
         Box::pin(scan_blocking(move |mut writer| {
             let (file, end) = appender.snapshot_file()?;
             if writer.start() {
-                scan_segment(file, end, &filter, filter.from(), &writer)?;
+                scan_plain(file, end, &filter, filter.from(), &writer)?;
             }
             Ok(())
         }))

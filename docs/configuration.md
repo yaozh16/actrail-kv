@@ -132,7 +132,9 @@ Receiver、Analyzer 和 Export 共用以下设置。后端可以分别覆盖保�
 |---|---|---|---|---|
 | `storage.backend` | `string` | `"ndjson"` 或仅启用 SQLite 时的 `"sqlite"` | 否 | 存储后端，可选 sqlite、ndjson |
 | `storage.retention.max_age_seconds` | `integer` | `604800` | 否 | 共享保留时长，单位秒，默认 7 天，0 表示关闭过期清理，后端专属值优先 |
-| `storage.retention.max_size_bytes` | `integer` | `268435456` | 否 | 默认 256 MiB，须大于零，容量超限淘汰最旧数据。SQLite 按记录 JSON 字节计量，NDJSON 按托管分片字节计量 |
+| `storage.retention.max_size_bytes` | `integer` | `268435456` | 否 | 默认 256 MiB，须大于零，容量超限淘汰最旧数据。SQLite 按 TEXT 和 BLOB 的实际字节计量，NDJSON 按托管分片字节计量 |
+
+v0.2.6 默认启用[透明压缩](architecture/storage/compression.md)。共享存储的读写程序和 SQLite 插件需要一起升级。单文件输入输出和导出仍使用标准 NDJSON。
 
 ### NDJSON 轮转与清理
 
@@ -140,17 +142,19 @@ Receiver、Analyzer 和 Export 共用以下设置。后端可以分别覆盖保�
 |---|---|---|---|---|
 | `storage.backends.ndjson.directory` | `string` | `"captures"` | 否 | 分片目录，相对路径以所属配置文件目录为基准，须非空 |
 | `storage.backends.ndjson.segment_seconds` | `integer` | `3600` | 否 | 每个时间分片的秒数，须大于零 |
-| `storage.backends.ndjson.max_segment_bytes` | `integer` | `67108864` | 否 | 单个分片文件的字节上限，须大于零 |
+| `storage.backends.ndjson.max_segment_bytes` | `integer` | `67108864` | 否 | 活跃分片压缩前的字节上限，须大于零 |
 | `storage.backends.ndjson.retention.max_age_seconds` | `integer` | 继承 `storage.retention.max_age_seconds` | 否 | 保留秒数，0 关闭过期清理 |
 | `storage.backends.ndjson.retention.max_size_bytes` | `integer` | 继承 `storage.retention.max_size_bytes` | 否 | 容量上限（字节），须大于零 |
-| `storage.backends.ndjson.retention.cleanup_interval_seconds` | `integer` | `60` | 否 | 启用保留期时的清理间隔，单位秒，须大于零 |
+| `storage.backends.ndjson.retention.cleanup_interval_seconds` | `integer` | `60` | 否 | 封口分片压缩检查与过期清理的周期，单位秒，须大于零 |
 | `storage.backends.ndjson.retention.max_segments_per_cleanup` | `integer` | 不限 | 否 | 按时间清理时单次最多回收的分片数，容量清理不受此限制，指定值须大于零 |
 
 **新建文件取决于采集时间和文件大小。** `session_key` 不参与分片。多个会话可以共用文件，同一会话也可以跨文件。
 
 1. 写入时按记录的 `captured_at` 选择 UTC 窗口。窗口从 Unix 纪元起按固定秒数划分，包含起点、排除终点。窗口内首次写入才创建文件。
-2. 如果已有分片，优先追加到该窗口的最后一个分片。追加完整一行后将超过大小上限时才新建分片。单行超过分片上限时独占一个文件。
+2. 若该窗口的最后一个分片已压缩，则新建分片。否则优先追加到最后一个普通分片。追加完整一行后将超过大小上限时才新建分片。单行超过分片上限时独占一个文件。
 3. 写入前若总容量不足，按从旧到新的顺序删除整片。单条记录超过总容量时拒绝写入并保留已有数据。
+
+活跃分片使用 `.ndjson`。写入端在后台将封口分片压缩为 `.ndjson.zst`，读取端自动解压。普通分片和压缩分片均按当前文件大小计入总容量。磁盘还需为压缩期间的临时文件留出空间。
 
 记录过期后，新查询立即排除该记录，写入端也拒绝过期记录。按时间清理时，整个窗口到期后才删除文件。关闭时间清理仍保留容量限制。
 
@@ -164,7 +168,7 @@ Receiver、Analyzer 和 Export 共用以下设置。后端可以分别覆盖保�
 | `storage.backends.sqlite.retention.cleanup_interval_seconds` | `integer` | `60` | 否 | 启用保留期时的清理间隔，单位秒，须大于零 |
 | `storage.backends.sqlite.retention.delete_batch_size` | `integer` | `256` | 否 | 单批删除记录数，须大于零 |
 
-SQLite 按记录的 JSON 字节数计算容量，不含索引、空闲页和 WAL。容量不足时淘汰最旧的记录。使用前参见[插件部署](reference/sdk/index.md#插件部署)。
+SQLite 按每条记录实际保存的文本或压缩字节数计算容量，不含索引、空闲页和 WAL。容量不足时淘汰最旧的记录。使用前参见[插件部署](reference/sdk/index.md#插件部署)。
 
 ### 存储配置示例
 

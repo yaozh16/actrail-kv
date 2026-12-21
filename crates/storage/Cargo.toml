@@ -7,8 +7,8 @@ license.workspace = true
 
 [features]
 default = ["ndjson"]
-ndjson = ["storage-contract/ndjson", "dep:fs2"]
-sqlite = ["storage-contract/sqlite", "dep:libloading", "dep:libc"]
+ndjson = ["storage-contract/ndjson", "dep:fs2", "dep:zstd"]
+sqlite = ["storage-contract/sqlite", "dep:libloading", "dep:libc", "dep:zstd"]
 
 [dependencies]
 storage-contract.workspace = true
@@ -24,6 +24,7 @@ tempfile.workspace = true
 thiserror.workspace = true
 time.workspace = true
 tokio.workspace = true
+zstd = { workspace = true, optional = true }
 
 [target.'cfg(not(unix))'.dependencies]
 same-file.workspace = true

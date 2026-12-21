@@ -4,7 +4,7 @@
 
 **面向 LLM 应用与 AI Agent 的 KV Cache 优化诊断工具**
 
-[![版本 0.2.5](https://img.shields.io/badge/version-0.2.5-2563eb)](Cargo.toml)
+[![版本 0.2.6](https://img.shields.io/badge/version-0.2.6-2563eb)](Cargo.toml)
 [![Rust 2021](https://img.shields.io/badge/Rust-2021-b7410e)](Cargo.toml)
 [![许可 MulanPSL-2.0](https://img.shields.io/badge/license-MulanPSL--2.0-16845b)](LICENSE)
 

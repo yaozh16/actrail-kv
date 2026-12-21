@@ -8,7 +8,7 @@
 | `storage.backend` | `string` | `StorageBackendKind`（enum） | `"ndjson"`，仅启用 SQLite 时为 `"sqlite"` | 否 | storage | 存储后端，可选 sqlite、ndjson |
 | `storage.retention` | `table` | `Option<StorageRetentionConfig>` | 各字段默认值 | 否 | storage | 为所选后端提供默认保留期 |
 | `storage.retention.max_age_seconds` | `integer` | `u32` | `604800` | 否 | storage | 共享保留时长，单位秒，默认 7 天，0 表示关闭过期清理，后端专属值优先 |
-| `storage.retention.max_size_bytes` | `integer` | `NonZeroU64` | `268435456` | 否 | storage | 默认 256 MiB，须大于零，容量超限淘汰最旧数据；SQLite 按记录 JSON 字节计量，NDJSON 按托管分段字节计量 |
+| `storage.retention.max_size_bytes` | `integer` | `NonZeroU64` | `268435456` | 否 | storage | 默认 256 MiB，须大于零，容量超限淘汰最旧数据。SQLite 按 TEXT 和 BLOB 的实际字节计量，NDJSON 按托管分片文件字节计量 |
 | `storage.backends` | `table` | `StorageBackendConfigs` | 各字段默认值 | 否 | storage | 两种后端的配置容器 |
 | `storage.backends.sqlite` | `table` | `Option<SqliteConfig>` | 各字段默认值 | 否 | storage | SQLite 存储设置 |
 | `storage.backends.sqlite.path` | `string` | `PathBuf` | `"captures.sqlite"` | 否 | storage | 数据库文件位置，相对路径以所属配置文件目录为基准，须非空 |
@@ -20,11 +20,11 @@
 | `storage.backends.ndjson` | `table` | `Option<NdjsonConfig>` | 各字段默认值 | 否 | storage | 按时间和大小轮转的 NDJSON 后端配置 |
 | `storage.backends.ndjson.directory` | `string` | `PathBuf` | `"captures"` | 否 | storage | 分段目录，相对路径以所属配置文件目录为基准，须非空 |
 | `storage.backends.ndjson.segment_seconds` | `integer` | `NonZeroU32` | `3600` | 否 | storage | 每个时间分段的秒数，须大于零 |
-| `storage.backends.ndjson.max_segment_bytes` | `integer` | `NonZeroU64` | `67108864` | 否 | storage | 单个分段文件的字节上限，须大于零 |
+| `storage.backends.ndjson.max_segment_bytes` | `integer` | `NonZeroU64` | `67108864` | 否 | storage | 活跃分片压缩前的字节上限，须大于零 |
 | `storage.backends.ndjson.retention` | `table` | `Option<NdjsonRetentionConfig>` | 各字段默认值 | 否 | storage | NDJSON 分段保留期与清理设置 |
 | `storage.backends.ndjson.retention.max_age_seconds` | `integer` | `Option<u32>` | 无 | 否 | storage | 后端保留时长，单位秒，未设置时继承 storage.retention.max_age_seconds，0 关闭该后端的过期清理 |
 | `storage.backends.ndjson.retention.max_size_bytes` | `integer` | `Option<NonZeroU64>` | 无 | 否 | storage | 未设置时继承共享容量，须大于零，按最旧分段回收 |
-| `storage.backends.ndjson.retention.cleanup_interval_seconds` | `integer` | `Option<NonZeroU32>` | `60` | 否 | storage | 启用保留期时的清理间隔，单位秒，须大于零 |
+| `storage.backends.ndjson.retention.cleanup_interval_seconds` | `integer` | `Option<NonZeroU32>` | `60` | 否 | storage | 封口分片压缩检查与过期清理的周期，单位秒，须大于零 |
 | `storage.backends.ndjson.retention.max_segments_per_cleanup` | `integer` | `Option<NonZeroU32>` | 无 | 否 | storage | 按时间清理时单次最多回收的分段数，容量清理不受此限制，指定值须大于零 |
 | `analyzer` | `table` | `AnalyzerSettings` | 各字段默认值 | 否 | analyzer | 分析输入、输出、算法参数与筛选设置 |
 | `analyzer.input` | `string` | `Option<PathBuf>` | 无 | 否 | analyzer | NDJSON 输入路径，为空时依次使用 receiver.output、共享 storage，--input 可覆盖 |

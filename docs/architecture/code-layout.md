@@ -107,6 +107,7 @@ actrail-kv/
 │   │   │   ├── lib.rs # CaptureStore、CaptureStream 和 StorageError
 │   │   │   ├── config.rs # 共享存储配置契约
 │   │   │   ├── filter.rs # 会话与采集时间筛选
+│   │   │   ├── compression.rs [x] # 存储共用的 Zstd 帧编解码
 │   │   │   ├── runtime.rs # 扫描背压与周期清理
 │   │   │   └── backends/
 │   │   │       ├── mod.rs # 后端选择与禁用后端错误
@@ -117,7 +118,9 @@ actrail-kv/
 │   │   │       └── ndjson/ # 文件存储后端
 │   │   │           ├── mod.rs # NDJSON 初始化、读写与回收
 │   │   │           ├── capacity.rs # 分段容量计量与淘汰
-│   │   │           ├── segments.rs # 分片命名、尾部恢复与读取
+│   │   │           ├── segments.rs # 分片身份、发现与尾部恢复
+│   │   │           ├── archive.rs [x] # 封口分片后台压缩与发布恢复
+│   │   │           ├── scan.rs [x] # 托管分片快照和流式读取
 │   │   │           └── appender.rs # 文件追加、锁与权限
 │   │   └── plugins/sqlite/ # 独立 SQLite 动态插件
 │   │       ├── Cargo.toml # 可选系统 SQLite 依赖
@@ -126,6 +129,7 @@ actrail-kv/
 │   │           ├── error.rs # SQLite 与公共存储错误适配
 │   │           └── store/
 │   │               ├── mod.rs # SQLite 事务、快照扫描与清理
+│   │               ├── record.rs [x] # SQLite 记录编码与还原
 │   │               └── capacity.rs # 容量计量与事务内淘汰
 │   │
 │   ├── analyzer/src/ # 模板抽取与结构诊断核心
@@ -264,6 +268,7 @@ actrail-kv/
     │   └── storage/ # 后端选择、轮转、筛选和清理
     │       ├── backends.rs # 时间保留期、扫描快照及轮转恢复
     │       ├── capacity.rs # 容量淘汰、超限拒写、后端覆盖与既有库迁移
+    │       ├── compression.rs [x] # 历史数据兼容、分片发布与压缩损坏验证
     │       ├── features.rs # 后端编译组合与读写行为
     │       └── plugin_loading.rs # 插件缺失时的存储行为
     ├── fixtures/
