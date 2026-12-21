@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1060" width="1200" height="1060" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', sans-serif">
+<title id="title">请求分析与诊断报告</title>
+<desc id="desc">在线采集与本地日志提供请求记录。分析器识别共同模板并聚合同一位置的差异证据，比较会话内的相邻请求，并根据上游用量统计实际复用的输入。报告包含三项内容。结构缺陷诊断展示差异位置、影响排序和调整建议。优化空间评估结合结构复用率和估算上界，展示已知可恢复空间。缓存效果分析按会话对照结构复用率与实际缓存命中率。</desc>
+<defs>
+<marker id="m455d74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#455d74"/></marker>
+<marker id="m235cc0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#235cc0"/></marker>
+<marker id="m00796c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#00796c"/></marker>
+<marker id="m6c4ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#6c4ab2"/></marker>
+<marker id="m995007" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 1 9 5 0 9Z" fill="#995007"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="1060" rx="0" fill="#fff" stroke="none" stroke-width="1.4" />
+<g transform="translate(111 18)" fill="none" stroke="#526c85" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><rect x="0" y="2" width="33" height="24" rx="4"/><path d="M1 10H32M7 6H9M9 17l-3 3 3 3M15 22h8"/></g>
+<text x="157" y="41" font-size="22" fill="#142c46" font-weight="650" text-anchor="start">应用或网关</text>
+<g transform="translate(913 15)" fill="none" stroke="#526c85" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M4 1H18L26 9V31H4Z M18 1V10H26 M10 16H20M10 22H20"/></g>
+<text x="956" y="41" font-size="22" fill="#142c46" font-weight="650" text-anchor="start">本地请求日志</text>
+<rect x="20" y="79" width="1160" height="687" rx="22" fill="#f7f9fc" stroke="#91a5b9" stroke-width="1.4" stroke-dasharray="7 6"/>
+<rect x="56" y="108" width="267" height="60" rx="11" fill="#fff" stroke="#a4b7cc" stroke-width="1.4" />
+<text x="79" y="146" font-size="22" fill="#142c46" font-weight="700" text-anchor="start">Receiver</text>
+<text x="300" y="146" font-size="20" fill="#455d74" font-weight="550" text-anchor="end">请求采集</text>
+<path d="M189 51V106" stroke="#455d74" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m455d74)" />
+<text x="212" y="69" font-size="16" fill="#455d74" font-weight="550" text-anchor="start">HTTP / SDK</text>
+<path d="M323 138H476" stroke="#455d74" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m455d74)" />
+<rect x="478" y="108" width="244" height="60" rx="11" fill="#fff" stroke="#a4b7cc" stroke-width="1.4" />
+<g transform="translate(508 123)" fill="none" stroke="#526c85" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="16" cy="6" rx="14" ry="5"/><path d="M2 6V25C2 32 30 32 30 25V6 M2 15C2 22 30 22 30 15"/></g>
+<text x="560" y="146" font-size="21" fill="#142c46" font-weight="650" text-anchor="start">采集存储</text>
+<rect x="55" y="219" width="1090" height="377" rx="15" fill="#edf4fc" stroke="#acc4de" stroke-width="1.4" />
+<path d="M600 168V217" stroke="#455d74" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m455d74)" />
+<path d="M994 55V217" stroke="#455d74" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m455d74)" />
+<text x="1016" y="149" font-size="17" fill="#455d74" font-weight="500" text-anchor="start">直接读取</text>
+<text x="79" y="258" font-size="24" fill="#142c46" font-weight="700" text-anchor="start">Analyzer</text>
+<text x="218" y="258" font-size="20" fill="#455d74" font-weight="600" text-anchor="start">请求分析</text>
+<rect x="77" y="282" width="336" height="159" rx="12" fill="#fff" stroke="#acc7f6" stroke-width="1.4" />
+<text x="245" y="320" font-size="23" fill="#235cc0" font-weight="700" text-anchor="middle">模板诊断</text>
+<text x="245" y="358" font-size="18" fill="#142c46" font-weight="500" text-anchor="middle">模板识别 → 差异定位 → 证据聚合</text>
+<rect x="89" y="378" width="312" height="48" rx="8" fill="#eaf1ff" stroke="none" stroke-width="1.4" />
+<text x="245" y="409" font-size="17" fill="#235cc0" font-weight="600" text-anchor="middle">阻断长度 · 受影响请求数 · 置信度</text>
+<rect x="432" y="282" width="336" height="159" rx="12" fill="#fff" stroke="#90d2c7" stroke-width="1.4" />
+<text x="600" y="320" font-size="23" fill="#00796c" font-weight="700" text-anchor="middle">会话分析</text>
+<text x="600" y="358" font-size="18" fill="#142c46" font-weight="500" text-anchor="middle">会话分组 → 相邻请求比较</text>
+<rect x="444" y="378" width="312" height="48" rx="8" fill="#e0f5f0" stroke="none" stroke-width="1.4" />
+<text x="600" y="409" font-size="17" fill="#00796c" font-weight="600" text-anchor="middle">公共前缀长度 · 上下文总长度</text>
+<rect x="787" y="282" width="336" height="159" rx="12" fill="#fff" stroke="#ebc794" stroke-width="1.4" />
+<text x="955" y="320" font-size="23" fill="#995007" font-weight="700" text-anchor="middle">缓存命中统计</text>
+<text x="955" y="358" font-size="18" fill="#142c46" font-weight="500" text-anchor="middle">上游用量 → 实际复用量</text>
+<rect x="799" y="378" width="312" height="48" rx="8" fill="#fff2df" stroke="none" stroke-width="1.4" />
+<text x="955" y="409" font-size="17" fill="#995007" font-weight="600" text-anchor="middle">输入 token 数 · 命中 token 数</text>
+<g>
+<path d="M202 441V519" stroke="#235cc0" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m235cc0)" />
+<path d="M352 441V462Q352 480 370 480H467" stroke="#235cc0" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M523 441V462Q523 480 505 480H467" stroke="#00796c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M467 480V519" stroke="#6c4ab2" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m6c4ab2)" />
+<circle cx="467" cy="480" r="6" fill="#6c4ab2" />
+<path d="M680 441V463Q680 480 697 480H715Q732 480 732 497V519" stroke="#00796c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m00796c)" />
+<path d="M997 441V519" stroke="#995007" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m995007)" />
+<rect x="77" y="521" width="250" height="51" rx="9" fill="#fff" stroke="#aac6f4" stroke-width="1.4" />
+<text x="202" y="554" font-size="18" fill="#235cc0" font-weight="600" text-anchor="middle">缺陷评分与排序</text>
+<rect x="342" y="521" width="250" height="51" rx="9" fill="#fff" stroke="#c6b7eb" stroke-width="1.4" />
+<text x="467" y="554" font-size="18" fill="#6c4ab2" font-weight="600" text-anchor="middle">可恢复前缀估算</text>
+<rect x="607" y="521" width="250" height="51" rx="9" fill="#fff" stroke="#91d3c8" stroke-width="1.4" />
+<text x="732" y="554" font-size="18" fill="#00796c" font-weight="600" text-anchor="middle">公共前缀占比</text>
+<rect x="872" y="521" width="250" height="51" rx="9" fill="#fff" stroke="#edc794" stroke-width="1.4" />
+<text x="997" y="554" font-size="18" fill="#995007" font-weight="600" text-anchor="middle">命中 token 占比</text>
+<path d="M600 596V648" stroke="#455d74" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m455d74)" />
+<text x="621" y="630" font-size="17" fill="#455d74" font-weight="550" text-anchor="start">分析结果</text>
+<rect x="55" y="650" width="1090" height="94" rx="14" fill="#fff" stroke="#a4b7cc" stroke-width="1.4" />
+<text x="79" y="705" font-size="24" fill="#142c46" font-weight="700" text-anchor="start">Reporter</text>
+<text x="218" y="705" font-size="20" fill="#455d74" font-weight="600" text-anchor="start">报告生成</text>
+<path d="M332 671V723" stroke="#c8d5e3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(360 680)" fill="none" stroke="#526c85" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21l9-9 M15 7l3-3a8 8 0 0 1 11 11l-5 5 M18 25l-3 3a8 8 0 0 1-11-11l5-5"/></g>
+<text x="403" y="704" font-size="19" fill="#142c46" font-weight="550" text-anchor="start">关联问题与证据</text>
+<g transform="translate(578 680)" fill="none" stroke="#526c85" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M1 29H31M5 23V8h7v15ZM20 23V2h7v21Z"/></g>
+<text x="621" y="704" font-size="19" fill="#142c46" font-weight="550" text-anchor="start">按会话对照结构复用率与实际命中率</text>
+<g transform="translate(950 680)" fill="none" stroke="#526c85" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="1" width="12" height="8" rx="2"/><path d="M16 9V15 M6 22V15H26V22"/><rect x="1" y="22" width="10" height="8" rx="2"/><rect x="21" y="22" width="10" height="8" rx="2"/></g>
+<text x="992" y="704" font-size="19" fill="#142c46" font-weight="550" text-anchor="start">绘制请求差异图</text>
+</g><g transform="translate(0 34)">
+<path d="M600 710V775" stroke="#455d74" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m455d74)" />
+<path d="M69 777H1106L1145 816V990Q1145 1004 1131 1004H69Q55 1004 55 990V791Q55 777 69 777Z" fill="#f6f6fc" stroke="#b5bfd5" stroke-width="1.6"/><path d="M1106 777V816H1145" fill="#e2e7f5" stroke="#b5bfd5" stroke-width="1.6"/>
+<text x="79" y="820" font-size="23" fill="#142c46" font-weight="700" text-anchor="start">诊断报告</text>
+<rect x="77" y="840" width="336" height="142" rx="12" fill="#fff" stroke="#ccd5e5" stroke-width="1.4" />
+<text x="245" y="877" font-size="23" fill="#142c46" font-weight="700" text-anchor="middle">结构缺陷诊断</text>
+<text x="245" y="910" font-size="19" fill="#455d74" font-weight="500" text-anchor="middle">差异位置与调整建议</text>
+<rect x="91" y="929" width="149" height="39" rx="7" fill="#eaf1ff" stroke="none" stroke-width="1.4" />
+<text x="165.5" y="955" font-size="18" fill="#235cc0" font-weight="600" text-anchor="middle">缺陷证据</text>
+<rect x="250" y="929" width="149" height="39" rx="7" fill="#eaf1ff" stroke="none" stroke-width="1.4" />
+<text x="324.5" y="955" font-size="18" fill="#235cc0" font-weight="600" text-anchor="middle">影响排序</text>
+<rect x="432" y="840" width="336" height="142" rx="12" fill="#fff" stroke="#ccd5e5" stroke-width="1.4" />
+<text x="600" y="877" font-size="23" fill="#142c46" font-weight="700" text-anchor="middle">优化空间评估</text>
+<text x="600" y="910" font-size="19" fill="#455d74" font-weight="500" text-anchor="middle">已知可恢复空间</text>
+<rect x="446" y="929" width="149" height="39" rx="7" fill="#e0f5f0" stroke="none" stroke-width="1.4" />
+<text x="520.5" y="955" font-size="18" fill="#00796c" font-weight="600" text-anchor="middle">结构复用率</text>
+<rect x="605" y="929" width="149" height="39" rx="7" fill="#f0ebff" stroke="none" stroke-width="1.4" />
+<text x="679.5" y="955" font-size="18" fill="#6c4ab2" font-weight="600" text-anchor="middle">估算上界</text>
+<rect x="787" y="840" width="336" height="142" rx="12" fill="#fff" stroke="#ccd5e5" stroke-width="1.4" />
+<text x="955" y="877" font-size="23" fill="#142c46" font-weight="700" text-anchor="middle">缓存效果分析</text>
+<text x="955" y="910" font-size="19" fill="#455d74" font-weight="500" text-anchor="middle">同一会话内的指标对照</text>
+<rect x="801" y="929" width="149" height="39" rx="7" fill="#e0f5f0" stroke="none" stroke-width="1.4" />
+<text x="875.5" y="955" font-size="18" fill="#00796c" font-weight="600" text-anchor="middle">结构复用率</text>
+<rect x="960" y="929" width="149" height="39" rx="7" fill="#fff2df" stroke="none" stroke-width="1.4" />
+<text x="1034.5" y="955" font-size="18" fill="#995007" font-weight="600" text-anchor="middle">实际命中率</text>
+</g></svg>

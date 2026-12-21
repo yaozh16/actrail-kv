@@ -1,0 +1,59 @@
+<!-- 展示排列顺序对前缀复用的影响。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 434" width="880" height="434"
+     role="img" aria-labelledby="title desc" font-family="system-ui, 'Microsoft YaHei', sans-serif" font-size="17" fill="#192e40">
+  <title id="title">排列顺序与公共前缀</title>
+  <desc id="desc">调整前，两条请求在可变内容处停止匹配。将后续稳定片段前移后，公共前缀覆盖了该片段。</desc>
+  <defs>
+    <g id="start-block" fill="#145a48">
+      <rect width="142" height="40" rx="6" fill="#def5ea"/>
+      <text x="71" y="26">固定开头</text>
+    </g>
+    <g id="variants" fill="#993735">
+      <rect width="160" height="40" rx="6" fill="#ffe8e5"/>
+      <rect y="48" width="160" height="40" rx="6" fill="#ffe8e5"/>
+      <text x="80" y="26">可变内容 A</text>
+      <text x="80" y="74">可变内容 B</text>
+    </g>
+    <g id="stable-block">
+      <rect width="436" height="40" rx="6"/>
+      <text x="218" y="26" fill="currentColor">稳定片段</text>
+    </g>
+    <g id="pair" text-anchor="middle">
+      <text x="57" y="26">请求 A</text>
+      <text x="57" y="74">请求 B</text>
+      <use href="#start-block" x="100"/>
+      <use href="#start-block" x="100" y="48"/>
+    </g>
+  </defs>
+  <rect width="880" height="434" rx="12" fill="#f8fafc"/>
+  <path d="M30 217H850" stroke="#d5dfe8"/>
+  <g font-size="20" font-weight="600">
+    <text x="30" y="38">调整前　可变内容在前</text>
+    <text x="30" y="252">调整后　稳定片段在前</text>
+  </g>
+  <g transform="translate(0 60)" text-anchor="middle">
+    <use href="#pair"/>
+    <use href="#variants" x="248"/>
+    <g fill="#ffedce" color="#86480a">
+      <use href="#stable-block" x="414"/>
+      <use href="#stable-block" x="414" y="48"/>
+    </g>
+    <path d="M245 -7V95" stroke="#a83438" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M100 98v6h142v-6 M414 98v6h436v-6" fill="none" stroke="#738292" stroke-width="1.5"/>
+    <text x="171" y="130" fill="#145a48">公共前缀</text>
+    <text x="328" y="130" fill="#993735">内容不同</text>
+    <text x="632" y="130" fill="#86480a">内容相同，前缀匹配已中断</text>
+  </g>
+  <g transform="translate(0 274)" text-anchor="middle">
+    <use href="#pair"/>
+    <g fill="#def5ea" color="#145a48">
+      <use href="#stable-block" x="248"/>
+      <use href="#stable-block" x="248" y="48"/>
+    </g>
+    <use href="#variants" x="690"/>
+    <path d="M687 -7V95" stroke="#a83438" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M100 98v6h584v-6" stroke="#39896f" fill="none" stroke-width="1.5"/>
+    <text x="392" y="130" fill="#145a48">公共前缀延长，覆盖稳定片段</text>
+    <text x="770" y="130" fill="#993735">内容不同</text>
+  </g>
+</svg>

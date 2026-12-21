@@ -12,7 +12,7 @@
 - **每个代码文件开头必须注释一句文件/关键的类/函数职责**
 - 遵从第一性原理和奥卡姆剃刀原则
 - **一图胜千言**
-- 需要维护`docs/architectures/doc-layout.md` 和 `docs/architectures/code-layout.md`
+- 需要维护`docs/architecture/doc-layout.md` 和 `docs/architecture/code-layout.md`
 - **文档绝对禁止出现讨论痕迹**
 - 减少无意义单测
 - 完成任务前注意检查是否存在@标记的用户批注

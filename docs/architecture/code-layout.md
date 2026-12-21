@@ -134,7 +134,7 @@ actrail-kv/
 │   │   ├── prefix_view.rs # 每模板前缀视图模型：稳定/变体片段、变体、缺陷关联
 │   │   ├── model/
 │   │   │   ├── comparison/
-│   │   │   │   ├── group_key.rs # 时间窗口+endpoint+model/deployment+schema+agent+namespace
+│   │   │   │   ├── group_key.rs # 请求比较分组规则
 │   │   │   │   └── mod.rs
 │   │   │   ├── corpus/
 │   │   │   │   ├── loader.rs # 有界读取 NDJSON、坏记录 skip、稳定请求 ID

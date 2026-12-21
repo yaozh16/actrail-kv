@@ -64,7 +64,7 @@ target/release/actrail-kv-report
 
 ## 复制到宿主项目
 
-只构建命令时，复制 `Cargo.toml`、`Cargo.lock`、`LICENSE` 和整个 `crates/`，保留它们的相对位置。需要运行测试时一并复制 `tests/` 和 `examples/`。需要 README 和常用文档时带上 `README.md`、`examples/`、`docs/configuration.md` 以及 `docs/deployment/`、`docs/reference/`、`docs/concepts/`。
+只构建命令时，复制 `Cargo.toml`、`Cargo.lock`、`LICENSE` 和整个 `crates/`，保留它们的相对位置。需要运行测试时一并复制 `tests/` 和 `examples/`。需要 README 和配套文档时，带上 `README.md`、`examples/` 和 `docs/`，保留首页和配置参考链接到的 `docs/architecture/` 和 `docs/assets/`。
 
 常用的排除项如下。路径以组件根目录为基准。
 
@@ -88,9 +88,8 @@ analysis.json
 report.html
 report.md
 docs/integration/
-docs/architectures/
 ```
 
-`docs/integration/` 按供给方归档。需要某个案例时只复制对应子目录。复制工具支持 `!` 例外规则时，可以先用 `docs/integration/*` 排除各子项，再用 `!docs/integration/<provider>/` 纳入所需目录。`docs/architectures/` 保存实现设计，可整目录省略。
+`docs/integration/` 按供给方归档。需要某个案例时只复制对应子目录。复制工具支持 `!` 例外规则时，可以先用 `docs/integration/*` 排除各子项，再用 `!docs/integration/<provider>/` 纳入所需目录。
 
 宿主采用自己的 Git 与开发规则时，可以省略 `.gitignore`、`.gitattributes` 和 `AGENTS.md`。排除自定义配置和数据路径时，按目录区分运行数据和 `examples/` 里的 NDJSON 语料。
